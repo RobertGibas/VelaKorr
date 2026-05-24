@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS — Usuń transakcję</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        .karta { background: #fff3f3; padding: 20px; border-radius: 10px; border: 1px solid #ffcdd2; }
+        .karta h2 { margin-top: 0; color: #e53935; }
+        .btn { padding: 10px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; margin-top: 10px; }
+        .btn-usun { background: #e53935; color: white; }
+        .btn-anuluj { background: #eee; color: #333; }
+        .btn:hover { opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <h1>Usuń transakcję</h1>
+    <div class="karta">
+        <h2>Czy na pewno chcesz usunąć?</h2>
+        <p><strong>Tytuł:</strong> {{ wydatek.tytul }}</p>
+        <p><strong>Kwota:</strong> {{ wydatek.kwota }} zł</p>
+        <p><strong>Data:</strong> {{ wydatek.data }}</p>
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-usun">Tak, usuń</button>
+        </form>
+        <a href="{% url 'dashboard' %}">
+            <button class="btn btn-anuluj">Anuluj</button>
+        </a>
+    </div>
+</body>
+</html>

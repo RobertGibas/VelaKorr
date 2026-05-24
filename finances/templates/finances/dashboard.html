@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS — Finanse</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; }
+        .header { background: #1a73e8; color: white; padding: 20px 40px; }
+        .header h1 { font-size: 24px; }
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .karty { display: flex; gap: 20px; margin-bottom: 30px; }
+        .karta { flex: 1; background: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .karta h2 { font-size: 28px; margin-bottom: 5px; }
+        .karta p { color: #888; font-size: 14px; }
+        .karta.wydatki h2 { color: #e53935; }
+        .karta.przychody h2 { color: #43a047; }
+        .karta.bilans h2 { color: #1a73e8; }
+        .wykresy { display: flex; gap: 20px; margin-bottom: 30px; }
+        .wykres-box { flex: 1; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .wykres-box h3 { margin-bottom: 15px; color: #333; font-size: 16px; }
+        .formularz { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 30px; }
+        .formularz h2 { margin-bottom: 15px; color: #333; }
+        .formularz p { margin-bottom: 10px; }
+        .formularz input, .formularz select, .formularz textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; }
+        .btn { background: #1a73e8; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; margin-top: 5px; }
+        .btn:hover { background: #1557b0; }
+        .tabela-box { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .tabela-box h2 { margin-bottom: 15px; color: #333; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 10px; border-bottom: 1px solid #f0f0f0; text-align: left; }
+        th { color: #888; font-size: 13px; text-transform: uppercase; }
+        .wydatek { color: #e53935; font-weight: bold; }
+        .przychod { color: #43a047; font-weight: bold; }
+        .btn-ikona { border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .btn-edytuj { background: #e8f0fe; }
+        .btn-usun { background: #fce8e6; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>LifeOS — Finanse</h1>
+    </div>
+
+    <div class="container">
+
+        <div class="karty">
+            <div class="karta wydatki">
+                <h2>{{ suma_wydatkow }} zł</h2>
+                <p>Wydatki</p>
+            </div>
+            <div class="karta przychody">
+                <h2>{{ suma_przychodow }} zł</h2>
+                <p>Przychody</p>
+            </div>
+            <div class="karta bilans">
+                <h2>{{ bilans }} zł</h2>
+                <p>Bilans</p>
+            </div>
+        </div>
+
+        <div class="wykresy">
+            <div class="wykres-box">
+                <h3>Wydatki ostatnie 7 dni</h3>
+                <canvas id="wykresSlupkowy"></canvas>
+            </div>
+            <div class="wykres-box">
+                <h3>Wydatki według kategorii</h3>
+                <canvas id="wykresKolowy"></canvas>
+            </div>
+        </div>
+
+        <div class="formularz">
+            <h2>Dodaj transakcję</h2>
+            <form method="POST">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn">Dodaj</button>
+            </form>
+        </div>
+
+        <div class="tabela-box">
+            <h2>Ostatnie transakcje</h2>
+            <table>
+                <tr>
+                    <th>Tytuł</th>
+                    <th>Kwota</th>
+                    <th>Kategoria</th>
+                    <th>Data</th>
+                    <th>Akcje</th>
+                </tr>
+                {% for wydatek in wydatki %}
+                <tr>
+                    <td>{{ wydatek.tytul }}</td>
+                    <td class="{{ wydatek.typ }}">
+                        {% if wydatek.typ == 'wydatek' %}-{% endif %}
+                        {{ wydatek.kwota }} zł
+                    </td>
+                    <td>{{ wydatek.kategoria }}</td>
+                    <td>{{ wydatek.data }}</td>
+                    <td>
+                        <a href="{% url 'edytuj_wydatek' wydatek.pk %}">
+                            <button class="btn-ikona btn-edytuj">✏️</button>
+                        </a>
+                        <a href="{% url 'usun_wydatek' wydatek.pk %}">
+                            <button class="btn-ikona btn-usun">🗑️</button>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align:center; color:#999; padding:20px;">
+                        Brak transakcji — dodaj pierwszą powyżej!
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        const etykietyDni = {{ dni_etykiety|safe }};
+        const wartosciDni = {{ dni_wartosci|safe }};
+        const etykietyKat = {{ wykres_etykiety|safe }};
+        const wartosciKat = {{ wykres_wartosci|safe }};
+
+        new Chart(document.getElementById('wykresSlupkowy'), {
+            type: 'bar',
+            data: {
+                labels: etykietyDni,
+                datasets: [{
+                    label: 'Wydatki (zł)',
+                    data: wartosciDni,
+                    backgroundColor: '#1a73e8',
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        new Chart(document.getElementById('wykresKolowy'), {
+            type: 'doughnut',
+            data: {
+                labels: etykietyKat,
+                datasets: [{
+                    data: wartosciKat,
+                    backgroundColor: ['#1a73e8','#e53935','#43a047','#fb8c00','#8e24aa','#00acc1'],
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    </script>
+</body>
+</html>

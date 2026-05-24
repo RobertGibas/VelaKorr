@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS — Nauka</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; }
+        .header { background: #8e24aa; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; }
+        .nav a { color: white; text-decoration: none; margin-left: 20px; font-size: 15px; opacity: 0.9; }
+        .nav a:hover { opacity: 1; }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .temat-karta { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 15px; }
+        .temat-info { flex: 1; }
+        .temat-info h3 { font-size: 18px; color: #333; margin-bottom: 5px; }
+        .temat-info p { color: #888; font-size: 13px; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-right: 8px; }
+        .badge-fiszki { background: #f3e5f5; color: #8e24aa; }
+        .badge-powtorki { background: #fce4ec; color: #e53935; }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
+        .btn-fiszki { background: #f3e5f5; color: #8e24aa; }
+        .btn-powtarzaj { background: #8e24aa; color: white; }
+        .btn:hover { opacity: 0.9; }
+        .formularz { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-top: 30px; }
+        .formularz h2 { margin-bottom: 15px; color: #333; }
+        .formularz input, .formularz textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; margin-bottom: 10px; }
+        .btn-dodaj { background: #8e24aa; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; }
+        .pusty { text-align: center; color: #999; padding: 40px; background: white; border-radius: 12px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>LifeOS — Nauka</h1>
+        <nav class="nav">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'dashboard' %}">Finanse</a>
+            <a href="{% url 'lista_nawykow' %}">Nawyki</a>
+            <a href="{% url 'lista_tematow' %}">Nauka</a>
+        </nav>
+    </div>
+
+    <div class="container">
+        {% for temat in tematy %}
+        <div class="temat-karta">
+            <div class="temat-info">
+                <h3>{{ temat.nazwa }}</h3>
+                <p>
+                    <span class="badge badge-fiszki">{{ temat.liczba_fiszek }} fiszek</span>
+                    {% if temat.fiszki_do_powtorzenia > 0 %}
+                    <span class="badge badge-powtorki">{{ temat.fiszki_do_powtorzenia }} do powtórzenia</span>
+                    {% endif %}
+                </p>
+            </div>
+            <a href="{% url 'lista_fiszek' temat.pk %}" class="btn btn-fiszki">Fiszki</a>
+            {% if temat.liczba_fiszek > 0 %}
+            <a href="{% url 'powtarzaj' temat.pk %}" class="btn btn-powtarzaj">
+                 Powtarzaj {% if temat.fiszki_do_powtorzenia > 0 %}({{ temat.fiszki_do_powtorzenia }}){% else %}{% endif %}
+            </a>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="pusty">
+            <p>Brak tematów — dodaj pierwszy poniżej!</p>
+        </div>
+        {% endfor %}
+
+        <div class="formularz">
+            <h2>Dodaj temat</h2>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="text" name="nazwa" placeholder="Nazwa tematu np. Django, AWS, Angielski" required>
+                <textarea name="opis" placeholder="Opis (opcjonalnie)" rows="2"></textarea>
+                <button type="submit" class="btn-dodaj">Dodaj temat</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

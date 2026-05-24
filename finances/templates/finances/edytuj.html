@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS — Edytuj transakcję</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        .formularz { background: #f9f9f9; padding: 20px; border-radius: 10px; }
+        .formularz h2 { margin-top: 0; }
+        .btn { padding: 10px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        .btn-zapisz { background: #1a73e8; color: white; width: 100%; }
+        .btn-anuluj { background: #eee; color: #333; width: 100%; margin-top: 8px; }
+        .btn:hover { opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <h1>Edytuj transakcję</h1>
+    <div class="formularz">
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-zapisz">Zapisz zmiany</button>
+        </form>
+        <a href="{% url 'dashboard' %}">
+            <button class="btn btn-anuluj">Anuluj</button>
+        </a>
+    </div>
+</body>
+</html>

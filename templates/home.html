@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .logo { font-size: 48px; margin-bottom: 10px; }
+        h1 { font-size: 36px; color: #1a1a2e; margin-bottom: 8px; }
+        p { color: #888; margin-bottom: 40px; font-size: 16px; }
+        .karty { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+        .karta { background: white; border-radius: 16px; padding: 40px 50px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.1); text-decoration: none; color: inherit; transition: transform 0.2s, box-shadow 0.2s; width: 220px; }
+        .karta:hover { transform: translateY(-5px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+        .karta .ikona { font-size: 52px; margin-bottom: 15px; }
+        .karta h2 { font-size: 20px; color: #1a1a2e; margin-bottom: 8px; }
+        .karta p { font-size: 14px; color: #888; margin: 0; }
+        .karta.finanse { border-top: 4px solid #1a73e8; }
+        .karta.nawyki { border-top: 4px solid #43a047; }
+        .karta.nauka { border-top: 4px solid #8e24aa; }
+    </style>
+</head>
+<body>
+    <div class="logo"></div>
+    <h1>LifeOS</h1>
+    <p>Twój osobisty asystent życia</p>
+
+     <div class="karty">
+        <a href="{% url 'dashboard' %}" class="karta finanse">
+            <div class="ikona"></div>
+            <h2>Finanse</h2>
+            <p>Wydatki, przychody i wykresy</p>
+        </a>
+        <a href="{% url 'lista_nawykow' %}" class="karta nawyki">
+            <div class="ikona"></div>
+            <h2>Nawyki</h2>
+            <p>Śledź codzienne nawyki i streak</p>
+        </a>
+        <a href="{% url 'lista_tematow' %}" class="karta nauka">
+            <div class="ikona"></div>
+            <h2>Nauka</h2>
+            <p>Fiszki i powtarzanie materiału</p>
+        </a>
+    </div>
+</body>
+</html>
