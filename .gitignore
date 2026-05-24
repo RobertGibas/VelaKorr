@@ -1,7 +1,25 @@
+# Środowisko wirtualne
 venv/
+
+# Python
 __pycache__/
 *.pyc
-.env
+*.pyo
+*.pyd
+
+# Django
+*.sqlite3
 db.sqlite3
 staticfiles/
-*.sqlite3
+
+# Zmienne środowiskowe - NIGDY nie wrzucaj na GitHub!
+.env
+.env.local
+.env.production
+
+# VS Code
+.vscode/
+
+# System
+.DS_Store
+Thumbs.db
