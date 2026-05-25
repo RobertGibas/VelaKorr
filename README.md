@@ -1,68 +1,95 @@
-# LifeOS
+# VelaKorr
 
-A personal productivity web application built with Django, designed to consolidate financial tracking, habit management, and spaced repetition learning into a single, self-hosted platform.
+A personal productivity web application built with Django, designed to consolidate financial tracking, habit management, and spaced repetition learning into a single, self-hosted platform. Built with a dark, minimalist UI and full user authentication — each user's data is completely isolated.
 
 ## Overview
 
-LifeOS was built to solve a practical problem: managing multiple aspects of daily life — spending, habits, and skill development — without relying on third-party SaaS tools that lack flexibility or data ownership. The application runs locally or can be deployed to any cloud provider that supports Docker or Python WSGI applications.
+VelaKorr was built to solve a practical problem: managing multiple aspects of daily life — spending, habits, and skill development — without relying on third-party SaaS tools that lack flexibility or data ownership. The application runs locally or can be deployed to any cloud provider that supports Docker or Python WSGI applications.
 
 ## Features
 
 ### Finance Module
 - Track income and expenses with category tagging
-- Real-time balance calculation and monthly summaries
-- Interactive charts powered by Chart.js (7-day spending trend, category breakdown)
+- Real-time balance calculation across all transactions
+- Interactive charts powered by Chart.js (7-day spending trend, category breakdown by doughnut chart)
 - Full CRUD operations on transactions
+- Data isolated per authenticated user
 
 ### Habit Tracker
-- Define custom daily habits with streak tracking
-- One-click daily check-in with automatic streak calculation
+- Define custom daily habits with automatic streak tracking
+- One-click daily check-in system
 - Streak resets on missed days to enforce consistency
+- Data isolated per authenticated user
 
 ### Spaced Repetition Learning
-- Flashcard-based learning system with a spaced repetition algorithm
-- Cards are scheduled based on performance: correct answers push the next review further out, incorrect answers reset the interval
-- Session-based progress tracking to prevent duplicate reviews within a single session
-- User types answers manually — the system evaluates correctness automatically
+- Topic-based flashcard system with a spaced repetition algorithm
+- Cards are scheduled based on performance: correct answers push the next review further out (1, 3, 7, 14, 30 days), incorrect answers reset the interval to 1 day
+- User types answers manually — the system evaluates correctness automatically by string comparison
+- Session-based progress tracking prevents duplicate reviews within a single session
+- Five difficulty levels: New, Hard, Medium, Easy, Mastered
+- Data isolated per authenticated user
+
+### User Authentication
+- Full registration and login system built on Django's built-in auth framework
+- Each user sees only their own data across all modules
+- Session-based authentication with secure logout
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Python 3.13, Django 6, Django REST principles |
+| Backend | Python 3.13, Django 6 |
 | Database | SQLite (development), PostgreSQL-ready via dj-database-url |
-| Task scheduling | Native Django ORM queries with date-based filtering |
 | Frontend | Vanilla HTML/CSS, Chart.js 4.4 |
 | Static files | WhiteNoise |
 | Production server | Gunicorn |
 | Containerisation | Docker, Docker Compose |
+| Configuration | python-decouple |
 | Version control | Git, GitHub |
-| Deployment | Render.com / Railway |
+| Deployment | Render.com |
 
 ## Project Structure
 
 ```
-lifeos/
-├── finances/               # Finance tracking module
-│   ├── models.py           # Kategoria, Wydatek models
-│   ├── views.py            # Dashboard, CRUD views
-│   ├── forms.py            # ModelForm for transactions
-│   └── templates/
-├── habits/                 # Habit tracking module
-│   ├── models.py           # Nawyk, WpisNawyku models
-│   ├── views.py            # List, toggle, add, delete views
-│   └── templates/
-├── learning/               # Spaced repetition module
-│   ├── models.py           # Temat, Fiszka models with SRS logic
-│   ├── views.py            # Topic list, flashcard review, scoring
-│   └── templates/
-├── lifeos/                 # Project configuration
+velakorr/
+├── finances/                   # Finance tracking module
+│   ├── models.py               # Kategoria, Wydatek models (per-user)
+│   ├── views.py                # Dashboard, CRUD views (login_required)
+│   ├── forms.py                # ModelForm for transactions
+│   ├── admin.py                # Admin panel configuration
+│   └── templates/finances/
+│       ├── dashboard.html      # Main finance view with charts
+│       ├── edytuj.html         # Edit transaction
+│       └── usun.html           # Delete confirmation
+├── habits/                     # Habit tracking module
+│   ├── models.py               # Nawyk, WpisNawyku models (per-user)
+│   ├── views.py                # List, toggle, add, delete views (login_required)
+│   ├── admin.py
+│   └── templates/habits/
+│       └── lista.html
+├── learning/                   # Spaced repetition module
+│   ├── models.py               # Temat, Fiszka models with SRS scheduling logic
+│   ├── views.py                # Topic list, flashcard review, scoring (login_required)
+│   ├── admin.py
+│   └── templates/learning/
+│       ├── lista.html          # Topic list
+│       ├── fiszki.html         # Flashcard list per topic
+│       ├── powtarzaj.html      # Active review session
+│       └── brak_fiszek.html    # Session complete screen
+├── lifeos/                     # Project configuration
 │   ├── settings.py
-│   └── urls.py
-├── templates/              # Global templates (home page)
+│   ├── urls.py
+│   ├── wsgi.py
+│   └── auth_views.py           # Login, register, logout views
+├── templates/                  # Global templates
+│   ├── home.html               # Landing dashboard
+│   └── auth/
+│       ├── logowanie.html      # Login page
+│       └── rejestracja.html    # Registration page
 ├── Dockerfile
 ├── docker-compose.yml
-└── requirements.txt
+├── requirements.txt
+└── .env                        # Not committed — see setup instructions
 ```
 
 ## Local Development
@@ -137,7 +164,7 @@ Environment variables required in production:
 | `DEBUG` | Set to `False` in production |
 | `ALLOWED_HOSTS` | Comma-separated list of allowed hostnames |
 
-Build command for Render:
+Build command:
 
 ```bash
 pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
@@ -151,22 +178,28 @@ gunicorn lifeos.wsgi:application
 
 ## Architecture Decisions
 
-**Monolithic Django application** — chosen deliberately over microservices given the scope and single-user nature of the project. Django's MTV pattern keeps the codebase organised and readable without unnecessary abstraction.
+**Monolithic Django application** — chosen deliberately over microservices given the scope and single-user nature of the project. Django's MTV pattern keeps the codebase organised without unnecessary abstraction.
+
+**Per-user data isolation via ForeignKey** — every model (Wydatek, Nawyk, Temat) has a ForeignKey to Django's built-in User model. All views filter querysets by `request.user`, ensuring complete data separation without a multi-tenant database setup.
 
 **SQLite for development** — zero-configuration, file-based database appropriate for local use. The settings are structured to switch to PostgreSQL in production via `dj-database-url` and the `DATABASE_URL` environment variable.
 
-**Session-based flashcard tracking** — rather than introducing Redis or Celery for a personal-use feature, Django's built-in session framework tracks which flashcards have been reviewed in a given session. Simple, effective, no additional infrastructure required.
+**Spaced repetition without external libraries** — the SRS algorithm is implemented directly on the Fiszka model using a simple interval progression (1, 3, 7, 14, 30 days). This keeps the dependency count low and makes the logic easy to read and extend.
+
+**Session-based flashcard tracking** — Django's built-in session framework tracks which flashcards have been reviewed in a given session. Simple, effective, no additional infrastructure required.
 
 **WhiteNoise for static files** — eliminates the need for a separate CDN or Nginx configuration for a project of this scale.
 
+**python-decouple for configuration** — separates environment-specific settings from code, making the application easy to configure across development, staging, and production environments.
+
 ## Planned Improvements
 
-- PostgreSQL integration for production deployment
-- User authentication and multi-user support
+- PostgreSQL integration for persistent production storage
 - REST API layer using Django REST Framework
 - Celery + Redis for scheduled reminders and background tasks
-- Unit and integration test coverage
+- Unit and integration test coverage with pytest-django
 - CI/CD pipeline via GitHub Actions
+- Mobile-optimised views
 
 ## Author
 
