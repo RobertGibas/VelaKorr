@@ -24,9 +24,6 @@ from . import auth_views
 def home(request):
     return render(request, 'home.html')
 
-def home(request):
-    return render(request, 'home.html')
-
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home, name='home'),

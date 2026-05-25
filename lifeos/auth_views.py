@@ -36,4 +36,8 @@ def rejestracja(request):
 
 def wylogowanie(request):
     logout(request)
-    return redirect('logowanie')
+    response = redirect('logowanie')
+    response['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    response['Pragma'] = 'no-cache'
+    response['Expires'] = '0'
+    return response
