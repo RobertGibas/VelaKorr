@@ -3,28 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LifeOS — Nawyki</title>
+    <title>VelaKorr — Nawyki</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; }
         .header { background: #43a047; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
         .header h1 { font-size: 24px; }
-        .nav a { color: white; text-decoration: none; margin-left: 20px; font-size: 15px; opacity: 0.9; }
+        .nav { display: flex; gap: 20px; align-items: center; }
+        .nav a { color: white; text-decoration: none; font-size: 15px; opacity: 0.9; }
         .nav a:hover { opacity: 1; }
+        .nav a.wyloguj { background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 6px; }
         .container { max-width: 700px; margin: 30px auto; padding: 0 20px; }
         .data { text-align: center; color: #888; margin-bottom: 20px; font-size: 15px; }
         .nawyk-karta { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 15px; }
-        .nawyk-ikona { font-size: 36px; }
         .nawyk-info { flex: 1; }
         .nawyk-info h3 { font-size: 18px; color: #333; }
         .nawyk-info p { color: #888; font-size: 13px; margin-top: 3px; }
         .streak { background: #fff8e1; color: #f57f17; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; }
-        .btn-toggle { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 20px; transition: transform 0.1s; }
-        .btn-toggle:hover { transform: scale(1.1); }
-        .btn-toggle.zrobiony { background: #e8f5e9; }
-        .btn-toggle.niezrobiony { background: #f5f5f5; }
-        .btn-usun { background: none; border: none; color: #ccc; cursor: pointer; font-size: 16px; padding: 5px; }
-        .btn-usun:hover { color: #e53935; }
+        .btn-toggle { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; }
+        .btn-toggle.zrobiony { background: #e8f5e9; color: #43a047; }
+        .btn-toggle.niezrobiony { background: #f5f5f5; color: #888; }
+        .btn-usun { background: #fce8e6; border: none; color: #e53935; cursor: pointer; font-size: 13px; padding: 6px 12px; border-radius: 6px; }
+        .btn-usun:hover { background: #f5c6c2; }
         .formularz { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-top: 30px; }
         .formularz h2 { margin-bottom: 15px; color: #333; }
         .formularz input, .formularz select, .formularz textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; margin-bottom: 10px; }
@@ -35,12 +35,13 @@
 </head>
 <body>
     <div class="header">
-        <h1>LifeOS — Nawyki</h1>
+        <h1>VelaKorr — Nawyki</h1>
         <nav class="nav">
             <a href="{% url 'home' %}">Home</a>
             <a href="{% url 'dashboard' %}">Finanse</a>
             <a href="{% url 'lista_nawykow' %}">Nawyki</a>
             <a href="{% url 'lista_tematow' %}">Nauka</a>
+            <a href="{% url 'wylogowanie' %}" class="wyloguj">Wyloguj</a>
         </nav>
     </div>
 
@@ -49,11 +50,10 @@
 
         {% for item in nawyki_dane %}
         <div class="nawyk-karta">
-            <div class="nawyk-ikona">{{ item.nawyk.ikona }}</div>
             <div class="nawyk-info">
                 <h3>{{ item.nawyk.nazwa }}</h3>
                 <p>
-                    <span class="streak">{{ item.streak }} dni z rzędu</span>
+                    <span class="streak">{{ item.streak }} dni z rzedu</span>
                 </p>
             </div>
             <a href="{% url 'toggle_nawyk' item.nawyk.pk %}">
@@ -68,7 +68,7 @@
         </div>
         {% empty %}
         <div class="pusty">
-            <p>Brak nawyków — dodaj pierwszy poniżej!</p>
+            <p>Brak nawykow — dodaj pierwszy ponizej!</p>
         </div>
         {% endfor %}
 

@@ -3,45 +3,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LifeOS</title>
+    <title>VelaKorr</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .topbar { position: fixed; top: 0; right: 0; padding: 15px 30px; display: flex; align-items: center; gap: 15px; }
-        .topbar span { color: #888; font-size: 14px; }
-        .btn-wyloguj { background: #f5f5f5; color: #333; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; text-decoration: none; }
-        .btn-wyloguj:hover { background: #eee; }
-        .logo { font-size: 32px; font-weight: bold; color: #1a1a2e; margin-bottom: 8px; }
-        p.podtytul { color: #888; margin-bottom: 40px; font-size: 16px; }
-        .karty { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
-        .karta { background: white; border-radius: 16px; padding: 40px 50px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.1); text-decoration: none; color: inherit; transition: transform 0.2s, box-shadow 0.2s; width: 220px; }
-        .karta:hover { transform: translateY(-5px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
-        .karta h2 { font-size: 20px; color: #1a1a2e; margin-bottom: 8px; }
-        .karta p { font-size: 14px; color: #888; margin: 0; }
-        .karta.finanse { border-top: 4px solid #1a73e8; }
-        .karta.nawyki { border-top: 4px solid #43a047; }
-        .karta.nauka { border-top: 4px solid #8e24aa; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0a0a0f;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .topbar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            padding: 18px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .topbar span {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .btn-wyloguj {
+            background: rgba(255,255,255,0.06);
+            color: #aaa;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-wyloguj:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .logo {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0F57FC, #0FF2DB);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .podtytul {
+            color: #555;
+            margin-bottom: 50px;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .karty {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .karta {
+            background: #111118;
+            border: 1px solid #1e1e2e;
+            border-radius: 16px;
+            padding: 36px 44px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            width: 210px;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .karta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .karta:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+        }
+
+        .karta.finanse::before { background: linear-gradient(90deg, #0F57FC, #198DE6); }
+        .karta.finanse:hover { border-color: #0F57FC; box-shadow: 0 12px 40px rgba(15,87,252,0.15); }
+
+        .karta.nawyki::before { background: linear-gradient(90deg, #0FD4FC, #0FF2DB); }
+        .karta.nawyki:hover { border-color: #0FD4FC; box-shadow: 0 12px 40px rgba(15,212,252,0.15); }
+
+        .karta.nauka::before { background: linear-gradient(90deg, #0FF2DB, #0FD4FC); }
+        .karta.nauka:hover { border-color: #0FF2DB; box-shadow: 0 12px 40px rgba(15,242,219,0.15); }
+
+        .karta h2 {
+            font-size: 18px;
+            color: #e0e0e0;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .karta p {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .karta-ikona {
+            font-size: 28px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .karta.finanse .karta-ikona { color: #0F57FC; }
+        .karta.nawyki .karta-ikona { color: #0FD4FC; }
+        .karta.nauka .karta-ikona { color: #0FF2DB; }
     </style>
 </head>
 <body>
     <div class="topbar">
-        <span>Czesc, {{ request.user.username }}</span>
-        <a href="{% url 'wylogowanie' %}" class="btn-wyloguj">Wyloguj sie</a>
+        <span>{{ request.user.username }}</span>
+        <a href="{% url 'wylogowanie' %}" class="btn-wyloguj">Wyloguj</a>
     </div>
 
-    <div class="logo">LifeOS</div>
+    <div class="logo">VelaKorr</div>
     <p class="podtytul">Twoj osobisty asystent zycia</p>
 
     <div class="karty">
         <a href="{% url 'dashboard' %}" class="karta finanse">
+            <span class="karta-ikona">$</span>
             <h2>Finanse</h2>
             <p>Wydatki, przychody i wykresy</p>
         </a>
         <a href="{% url 'lista_nawykow' %}" class="karta nawyki">
+            <span class="karta-ikona">+</span>
             <h2>Nawyki</h2>
             <p>Sledz codzienne nawyki i streak</p>
         </a>
         <a href="{% url 'lista_tematow' %}" class="karta nauka">
+            <span class="karta-ikona">*</span>
             <h2>Nauka</h2>
             <p>Fiszki i powtarzanie materialu</p>
         </a>
