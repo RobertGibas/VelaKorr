@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+Zastąp całą zawartość learning/templates/learning/powtarzaj.html:
+html<!DOCTYPE html>
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
@@ -9,9 +10,13 @@
         body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; }
         .header { background: #8e24aa; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
         .header h1 { font-size: 24px; }
-        .nav a { color: white; text-decoration: none; margin-left: 20px; font-size: 15px; opacity: 0.9; }
+        .nav { display: flex; gap: 20px; align-items: center; }
+        .nav a { color: white; text-decoration: none; font-size: 15px; opacity: 0.9; }
+        .nav a:hover { opacity: 1; }
+        .nav a.wyloguj { background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 6px; }
         .container { max-width: 600px; margin: 50px auto; padding: 0 20px; }
         .fiszka-box { background: white; border-radius: 16px; padding: 40px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); text-align: center; }
+        .postep { color: #888; font-size: 13px; margin-bottom: 15px; }
         .etykieta { color: #888; font-size: 14px; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
         .pytanie { font-size: 24px; color: #1a1a2e; font-weight: bold; margin-bottom: 30px; line-height: 1.4; }
         .poziom { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 13px; background: #f3e5f5; color: #8e24aa; margin-bottom: 20px; }
@@ -25,7 +30,7 @@
         .wynik h3 { font-size: 18px; margin-bottom: 10px; }
         .wynik p { font-size: 15px; color: #333; }
         .wynik .label { font-size: 13px; color: #888; margin-bottom: 4px; }
-        .btn-nastepna { background: #8e24aa; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; width: 100%; text-decoration: none; display: block; margin-top: 10px; }
+        .btn-nastepna { background: #8e24aa; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; width: 100%; text-decoration: none; display: block; margin-top: 10px; text-align: center; }
         .btn-nastepna:hover { background: #6a1b9a; }
     </style>
 </head>
@@ -34,15 +39,18 @@
         <h1>Powtarzaj — {{ temat.nazwa }}</h1>
         <nav class="nav">
             <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'lista_fiszek' temat.pk %}">Fiszki</a>
+            <a href="{% url 'dashboard' %}">Finanse</a>
+            <a href="{% url 'lista_nawykow' %}">Nawyki</a>
+            <a href="{% url 'lista_tematow' %}">Nauka</a>
+            <a href="{% url 'wylogowanie' %}" class="wyloguj">Wyloguj</a>
         </nav>
     </div>
 
     <div class="container">
         <div class="fiszka-box">
+            <p class="postep">Postep: {{ postep }}</p>
 
             {% if poprawna is None %}
-                <p style="color:#888; font-size:13px; margin-bottom:15px;">Postęp: {{ postep }}</p>
                 <p class="etykieta">Pytanie</p>
                 <span class="poziom">{{ fiszka.get_poziom_display }}</span>
                 <p class="pytanie">{{ fiszka.pytanie }}</p>
@@ -50,32 +58,32 @@
                     {% csrf_token %}
                     <textarea
                         name="twoja_odpowiedz"
-                        placeholder="Wpisz swoją odpowiedź..."
+                        placeholder="Wpisz swoja odpowiedz..."
                         rows="4"
                         required
                         autofocus
                     ></textarea>
-                    <button type="submit" class="btn-sprawdz">Sprawdź</button>
+                    <button type="submit" class="btn-sprawdz">Sprawdz</button>
                 </form>
 
             {% elif poprawna %}
                 <div class="wynik poprawna">
                     <h3>Poprawnie!</h3>
-                    <p class="label">Twoja odpowiedź:</p>
+                    <p class="label">Twoja odpowiedz:</p>
                     <p><strong>{{ twoja_odpowiedz }}</strong></p>
                 </div>
-                <a href="{% url 'powtarzaj' temat.pk %}" class="btn-nastepna">Następna fiszka</a>
+                <a href="{% url 'powtarzaj' temat.pk %}" class="btn-nastepna">Nastepna fiszka</a>
 
             {% else %}
                 <div class="wynik bledna">
-                    <h3>Błędna odpowiedź</h3>
-                    <p class="label">Twoja odpowiedź:</p>
+                    <h3>Bledna odpowiedz</h3>
+                    <p class="label">Twoja odpowiedz:</p>
                     <p><strong>{{ twoja_odpowiedz }}</strong></p>
                     <br>
-                    <p class="label">Poprawna odpowiedź:</p>
+                    <p class="label">Poprawna odpowiedz:</p>
                     <p><strong>{{ fiszka.odpowiedz }}</strong></p>
                 </div>
-                <a href="{% url 'powtarzaj' temat.pk %}" class="btn-nastepna">Następna fiszka</a>
+                <a href="{% url 'powtarzaj' temat.pk %}" class="btn-nastepna">Nastepna fiszka</a>
             {% endif %}
 
         </div>

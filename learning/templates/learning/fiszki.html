@@ -1,4 +1,4 @@
-Stwórz learning/templates/learning/fiszki.html:
+Zastąp całą zawartość learning/templates/learning/fiszki.html:
 html<!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -10,7 +10,10 @@ html<!DOCTYPE html>
         body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; }
         .header { background: #8e24aa; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
         .header h1 { font-size: 24px; }
-        .nav a { color: white; text-decoration: none; margin-left: 20px; font-size: 15px; opacity: 0.9; }
+        .nav { display: flex; gap: 20px; align-items: center; }
+        .nav a { color: white; text-decoration: none; font-size: 15px; opacity: 0.9; }
+        .nav a:hover { opacity: 1; }
+        .nav a.wyloguj { background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 6px; }
         .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
         .fiszka { background: white; border-radius: 12px; padding: 20px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
         .fiszka-pytanie { font-size: 16px; color: #333; font-weight: bold; margin-bottom: 8px; }
@@ -29,36 +32,39 @@ html<!DOCTYPE html>
         <h1>{{ temat.nazwa }}</h1>
         <nav class="nav">
             <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'dashboard' %}">Finanse</a>
+            <a href="{% url 'lista_nawykow' %}">Nawyki</a>
             <a href="{% url 'lista_tematow' %}">Nauka</a>
+            <a href="{% url 'wylogowanie' %}" class="wyloguj">Wyloguj</a>
         </nav>
     </div>
 
     <div class="container">
         {% if temat.fiszki_do_powtorzenia > 0 %}
         <a href="{% url 'powtarzaj' temat.pk %}" class="btn-powtarzaj">
-            Powtarzaj — {{ temat.fiszki_do_powtorzenia }} fiszek czeka!
+            Powtarzaj — {{ temat.fiszki_do_powtorzenia }} fiszek czeka
         </a>
         {% endif %}
 
         {% for fiszka in fiszki %}
         <div class="fiszka">
-            <div class="fiszka-pytanie">{{ fiszka.pytanie }}</div>
-            <div class="fiszka-odpowiedz">{{ fiszka.odpowiedz }}</div>
+            <div class="fiszka-pytanie">Pytanie: {{ fiszka.pytanie }}</div>
+            <div class="fiszka-odpowiedz">Odpowiedz: {{ fiszka.odpowiedz }}</div>
             <span class="poziom">{{ fiszka.get_poziom_display }}</span>
         </div>
         {% empty %}
         <div class="pusty">
-            <p>Brak fiszek — dodaj pierwszą poniżej!</p>
+            <p>Brak fiszek — dodaj pierwsza ponizej!</p>
         </div>
         {% endfor %}
 
         <div class="formularz">
-            <h2>Dodaj fiszkę</h2>
+            <h2>Dodaj fiszke</h2>
             <form method="POST">
                 {% csrf_token %}
                 <textarea name="pytanie" placeholder="Pytanie np. Co to jest Docker?" rows="2" required></textarea>
-                <textarea name="odpowiedz" placeholder="Odpowiedź np. Docker to narzędzie do konteneryzacji..." rows="3" required></textarea>
-                <button type="submit" class="btn-dodaj">Dodaj fiszkę</button>
+                <textarea name="odpowiedz" placeholder="Odpowiedz np. Docker to narzedzie do konteneryzacji..." rows="3" required></textarea>
+                <button type="submit" class="btn-dodaj">Dodaj fiszke</button>
             </form>
         </div>
     </div>

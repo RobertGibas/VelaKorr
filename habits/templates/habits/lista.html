@@ -37,8 +37,10 @@
     <div class="header">
         <h1>LifeOS — Nawyki</h1>
         <nav class="nav">
+            <a href="{% url 'home' %}">Home</a>
             <a href="{% url 'dashboard' %}">Finanse</a>
             <a href="{% url 'lista_nawykow' %}">Nawyki</a>
+            <a href="{% url 'lista_tematow' %}">Nauka</a>
         </nav>
     </div>
 
@@ -56,12 +58,12 @@
             </div>
             <a href="{% url 'toggle_nawyk' item.nawyk.pk %}">
                 <button class="btn-toggle {% if item.wpis.zrobiony %}zrobiony{% else %}niezrobiony{% endif %}">
-                    {% if item.wpis.zrobiony %}{% else %}{% endif %}
+                    {% if item.wpis.zrobiony %}Zrobione{% else %}Zrob{% endif %}
                 </button>
             </a>
             <form method="POST" action="{% url 'usun_nawyk' item.nawyk.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="btn-usun"></button>
+                <button type="submit" class="btn-usun">Usun</button>
             </form>
         </div>
         {% empty %}
@@ -76,14 +78,14 @@
                 {% csrf_token %}
                 <input type="text" name="nazwa" placeholder="Nazwa nawyku np. Trening" required>
                 <select name="ikona">
-                    <option value="">Trening</option>
-                    <option value="">Nauka</option>
-                    <option value="">Woda</option>
-                    <option value="">Bieganie</option>
-                    <option value="">Medytacja</option>
-                    <option value="">Dieta</option>
-                    <option value="">Sen</option>
-                    <option value="">Kodowanie</option>
+                    <option value="trening">Trening</option>
+                    <option value="nauka">Nauka</option>
+                    <option value="woda">Woda</option>
+                    <option value="bieganie">Bieganie</option>
+                    <option value="medytacja">Medytacja</option>
+                    <option value="dieta">Dieta</option>
+                    <option value="sen">Sen</option>
+                    <option value="kodowanie">Kodowanie</option>
                 </select>
                 <textarea name="opis" placeholder="Opis (opcjonalnie)" rows="2"></textarea>
                 <button type="submit" class="btn-dodaj">Dodaj nawyk</button>

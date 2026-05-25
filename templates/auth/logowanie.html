@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS — Logowanie</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .box { background: white; border-radius: 16px; padding: 40px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h1 { font-size: 28px; color: #1a1a2e; margin-bottom: 8px; }
+        p.podtytul { color: #888; margin-bottom: 30px; font-size: 15px; }
+        label { display: block; font-size: 14px; color: #555; margin-bottom: 5px; }
+        input { width: 100%; padding: 11px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; margin-bottom: 16px; }
+        input:focus { outline: none; border-color: #1a73e8; }
+        .btn { background: #1a73e8; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; }
+        .btn:hover { background: #1557b0; }
+        .link { text-align: center; margin-top: 20px; font-size: 14px; color: #888; }
+        .link a { color: #1a73e8; text-decoration: none; }
+        .error { background: #fce4ec; color: #c62828; padding: 10px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>LifeOS</h1>
+        <p class="podtytul">Zaloguj sie do swojego konta</p>
+
+        {% if messages %}
+            {% for message in messages %}
+            <div class="error">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <label>Nazwa uzytkownika</label>
+            <input type="text" name="username" required autofocus>
+            <label>Haslo</label>
+            <input type="password" name="password" required>
+            <button type="submit" class="btn">Zaloguj sie</button>
+        </form>
+
+        <div class="link">
+            Nie masz konta? <a href="{% url 'rejestracja' %}">Zarejestruj sie</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,7 +1,9 @@
 from django.db import models
 from django.utils import timezone
+from django.contrib.auth.models import User
 
 class Temat(models.Model):
+    uzytkownik = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     nazwa = models.CharField(max_length=100)
     opis = models.TextField(blank=True)
     data_utworzenia = models.DateField(auto_now_add=True)
@@ -23,11 +25,11 @@ class Temat(models.Model):
 
 class Fiszka(models.Model):
     POZIOMY = [
-        (0, '🔴 Nowa'),
-        (1, '🟡 Trudna'),
-        (2, '🟠 Średnia'),
-        (3, '🟢 Łatwa'),
-        (4, '✅ Opanowana'),
+        (0, 'Nowa'),
+        (1, 'Trudna'),
+        (2, 'Średnia'),
+        (3, 'Łatwa'),
+        (4, 'Opanowana'),
     ]
 
     temat = models.ForeignKey(Temat, on_delete=models.CASCADE, related_name='fiszki')

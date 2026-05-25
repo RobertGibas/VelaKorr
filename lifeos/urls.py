@@ -17,6 +17,12 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from . import auth_views
+
+@login_required
+def home(request):
+    return render(request, 'home.html')
 
 def home(request):
     return render(request, 'home.html')
@@ -24,6 +30,9 @@ def home(request):
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home, name='home'),
+    path('logowanie/', auth_views.logowanie, name='logowanie'),
+    path('rejestracja/', auth_views.rejestracja, name='rejestracja'),
+    path('wylogowanie/', auth_views.wylogowanie, name='wylogowanie'),
     path('finanse/', include('finances.urls')),
     path('', include('habits.urls')),
     path('', include('learning.urls')),

@@ -1,20 +1,22 @@
 from django.db import models
 from django.utils import timezone
+from django.contrib.auth.models import User
 
 class Nawyk(models.Model):
     IKONY = [
-        ('💪', 'Trening'),
-        ('📚', 'Nauka'),
-        ('💧', 'Woda'),
-        ('🏃', 'Bieganie'),
-        ('🧘', 'Medytacja'),
-        ('🥗', 'Dieta'),
-        ('😴', 'Sen'),
-        ('💻', 'Kodowanie'),
+        ('trening', 'Trening'),
+        ('nauka', 'Nauka'),
+        ('woda', 'Woda'),
+        ('bieganie', 'Bieganie'),
+        ('medytacja', 'Medytacja'),
+        ('dieta', 'Dieta'),
+        ('sen', 'Sen'),
+        ('kodowanie', 'Kodowanie'),
     ]
 
+    uzytkownik = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     nazwa = models.CharField(max_length=100)
-    ikona = models.CharField(max_length=5, choices=IKONY, default='')
+    ikona = models.CharField(max_length=50, choices=IKONY, default='')
     opis = models.TextField(blank=True)
     aktywny = models.BooleanField(default=True)
     data_utworzenia = models.DateField(auto_now_add=True)
@@ -46,7 +48,7 @@ class WpisNawyku(models.Model):
     zrobiony = models.BooleanField(default=False)
 
     def __str__(self):
-        return f"{self.nawyk} - {self.data} - {'' if self.zrobiony else '❌'}"
+        return f"{self.nawyk} - {self.data} - {'' if self.zrobiony else 'nie'}"
     
     class Meta:
         unique_together = ['nawyk','data']
