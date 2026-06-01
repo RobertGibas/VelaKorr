@@ -1,33 +1,88 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LifeOS — Usuń transakcję</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
-        .karta { background: #fff3f3; padding: 20px; border-radius: 10px; border: 1px solid #ffcdd2; }
-        .karta h2 { margin-top: 0; color: #e53935; }
-        .btn { padding: 10px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; margin-top: 10px; }
-        .btn-usun { background: #e53935; color: white; }
-        .btn-anuluj { background: #eee; color: #333; }
-        .btn:hover { opacity: 0.9; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VelaKorr — Usun transakcje</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #06060f; min-height: 100vh; color: white; display: flex; flex-direction: column; }
+
+  .header { padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 0.5px solid rgba(255,255,255,0.06); }
+  .header h1 { font-size: 18px; font-weight: 600; background: linear-gradient(135deg, #a855f7, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .nav { display: flex; gap: 24px; align-items: center; }
+  .nav a { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .nav a:hover { color: white; }
+  .nav a.wyloguj { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); border: 0.5px solid rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 8px; }
+
+  .container { max-width: 500px; margin: 80px auto; padding: 0 40px; }
+
+  .panel { background: #0e0e1a; border: 0.5px solid rgba(255,77,109,0.2); border-radius: 14px; padding: 32px; position: relative; overflow: hidden; }
+  .panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, #ff4d6d, transparent); }
+
+  .ikona { font-size: 32px; margin-bottom: 16px; color: #ff4d6d; }
+  .panel-title { font-size: 18px; font-weight: 600; color: white; margin-bottom: 8px; }
+  .panel-sub { font-size: 14px; color: rgba(255,255,255,0.4); margin-bottom: 24px; }
+
+  .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 0.5px solid rgba(255,255,255,0.05); font-size: 14px; }
+  .info-row:last-of-type { border-bottom: none; }
+  .info-label { color: rgba(255,255,255,0.35); }
+  .info-value { color: white; font-weight: 500; }
+  .info-value.czerwony { color: #ff4d6d; }
+
+  .przyciski { display: flex; gap: 10px; margin-top: 28px; }
+  .btn { padding: 11px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; font-family: 'Inter', sans-serif; transition: opacity 0.2s; flex: 1; text-align: center; text-decoration: none; display: block; }
+  .btn:hover { opacity: 0.8; }
+  .btn-danger { background: rgba(255,77,109,0.2); color: #ff4d6d; border: 0.5px solid rgba(255,77,109,0.3); }
+  .btn-secondary { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.6); border: 0.5px solid rgba(255,255,255,0.1); }
+</style>
 </head>
 <body>
-    <h1>Usuń transakcję</h1>
-    <div class="karta">
-        <h2>Czy na pewno chcesz usunąć?</h2>
-        <p><strong>Tytuł:</strong> {{ wydatek.tytul }}</p>
-        <p><strong>Kwota:</strong> {{ wydatek.kwota }} zł</p>
-        <p><strong>Data:</strong> {{ wydatek.data }}</p>
-        <form method="POST">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-usun">Tak, usuń</button>
-        </form>
-        <a href="{% url 'dashboard' %}">
-            <button class="btn btn-anuluj">Anuluj</button>
-        </a>
+
+<div class="header">
+  <h1>VelaKorr</h1>
+  <nav class="nav">
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'dashboard' %}">Finanse</a>
+    <a href="{% url 'lista_nawykow' %}">Nawyki</a>
+    <a href="{% url 'lista_tematow' %}">Nauka</a>
+    <a href="{% url 'wylogowanie' %}" class="wyloguj">Wyloguj</a>
+  </nav>
+</div>
+
+<div class="container">
+  <div class="panel">
+    <div class="ikona">!</div>
+    <p class="panel-title">Usun transakcje</p>
+    <p class="panel-sub">Tej operacji nie mozna cofnac.</p>
+
+    <div class="info-row">
+      <span class="info-label">Tytul</span>
+      <span class="info-value">{{ wydatek.tytul }}</span>
     </div>
+    <div class="info-row">
+      <span class="info-label">Kwota</span>
+      <span class="info-value czerwony">{{ wydatek.kwota }} zl</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Kategoria</span>
+      <span class="info-value">{{ wydatek.kategoria|default:"—" }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Data</span>
+      <span class="info-value">{{ wydatek.data }}</span>
+    </div>
+
+    <div class="przyciski">
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary">Anuluj</a>
+      <form method="POST" style="flex:1;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger" style="width:100%; white-space:nowrap;">Tak, usun</button>
+      </form>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>

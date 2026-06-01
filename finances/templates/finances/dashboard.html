@@ -1,406 +1,1121 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VelaKorr — Finanse</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VelaKorr — Finanse</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: #0a0a0f;
-            min-height: 100vh;
-            color: white;
-        }
+  :root {
+    --bg:          #06060f;
+    --surface:     rgba(255,255,255,0.03);
+    --b:           rgba(255,255,255,0.07);
+    --b2:          rgba(255,255,255,0.14);
+    --t1:          #f4f4f8;
+    --t2:          rgba(244,244,248,0.5);
+    --t3:          rgba(244,244,248,0.22);
+    --accent:      #d63838;
+    --accent-dim:  rgba(214,56,56,0.10);
+    --income:      #00c98d;
+    --income-dim:  rgba(0,201,141,0.10);
+    --mono:        'JetBrains Mono', monospace;
+  }
 
-        .header {
-            padding: 20px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #1a1a2a;
-        }
+  /* grain — fixed, pointer-events-none, never on scroll containers */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-size: 300px 300px;
+    pointer-events: none;
+    z-index: 998;
+  }
 
-        .header h1 {
-            font-size: 20px;
-            font-weight: 600;
-            background: linear-gradient(135deg, #0F57FC, #0FF2DB);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+  html { scroll-behavior: smooth; }
 
-        .nav {
-            display: flex;
-            gap: 24px;
-            align-items: center;
-        }
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    min-height: 100dvh;
+    color: var(--t1);
+    overflow-x: hidden;
+  }
 
-        .nav a {
-            color: #555;
-            text-decoration: none;
-            font-size: 14px;
-            transition: color 0.2s;
-        }
+  /* ────────────── HEADER ────────────── */
+  .hdr {
+    display: grid;
+    grid-template-columns: 160px 1fr 160px;
+    align-items: center;
+    padding: 18px 48px;
+    border-bottom: 1px solid var(--b);
+    position: sticky;
+    top: 0;
+    background: rgba(6,6,15,0.88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    z-index: 200;
+  }
 
-        .nav a:hover { color: #aaa; }
-        .nav a.active { color: white; }
+  .hdr-logo {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--t1);
+    font-family: var(--mono);
+  }
 
-        .nav a.wyloguj {
-            background: rgba(255,255,255,0.06);
-            color: #aaa;
-            border: 1px solid rgba(255,255,255,0.1);
-            padding: 6px 14px;
-            border-radius: 6px;
-        }
+  .hdr-logo span {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-left: 4px;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+  }
 
-        .nav a.wyloguj:hover { color: white; background: rgba(255,255,255,0.1); }
+  .hdr-nav {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+  }
 
-        .container { max-width: 1100px; margin: 0 auto; padding: 30px 40px; }
+  .hdr-nav a {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--t3);
+    text-decoration: none;
+    transition: color 0.2s cubic-bezier(0.16,1,0.3,1);
+  }
 
-        .data-label {
-            color: #444;
-            font-size: 13px;
-            letter-spacing: 0.5px;
-            margin-bottom: 30px;
-        }
+  .hdr-nav a:hover,
+  .hdr-nav a.active { color: var(--t1); }
 
-        .karty {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            margin-bottom: 24px;
-        }
+  .hdr-nav a.active {
+    position: relative;
+  }
+  .hdr-nav a.active::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0; right: 0;
+    height: 1px;
+    background: var(--accent);
+  }
 
-        .karta {
-            background: #111118;
-            border: 1px solid #1e1e2e;
-            border-radius: 14px;
-            padding: 24px;
-            position: relative;
-            overflow: hidden;
-        }
+  .hdr-right {
+    display: flex;
+    justify-content: flex-end;
+  }
 
-        .karta-label {
-            color: #444;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
-        }
+  .hdr-logout {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--t3);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+    font-family: var(--mono);
+  }
 
-        .karta-wartosc {
-            font-size: 36px;
-            font-weight: 700;
-            letter-spacing: -1px;
-        }
+  .hdr-logout:hover { color: var(--t1); }
 
-        .karta-wartosc span {
-            font-size: 18px;
-            font-weight: 400;
-            color: #444;
-            margin-left: 4px;
-        }
+  /* ────────────── WRAP ────────────── */
+  .wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 48px 96px;
+  }
 
-        .karta.wydatki .karta-wartosc { color: #ff4d6d; }
-        .karta.przychody .karta-wartosc { color: #0FF2DB; }
-        .karta.bilans .karta-wartosc { color: #0F57FC; }
+  /* ────────────── SECTION LABEL ────────────── */
+  .slabel {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
+    padding: 36px 0 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
 
-        .karta::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 1px;
-        }
+  .slabel::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--b);
+  }
 
-        .karta.wydatki::before { background: linear-gradient(90deg, #ff4d6d, transparent); }
-        .karta.przychody::before { background: linear-gradient(90deg, #0FF2DB, transparent); }
-        .karta.bilans::before { background: linear-gradient(90deg, #0F57FC, transparent); }
+  /* ────────────── KPI STRIP ────────────── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--b);
+    border-bottom: 1px solid var(--b);
+  }
 
-        .wykresy {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-bottom: 24px;
-        }
+  .kpi {
+    padding: 44px 0;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: fadeUp 0.55s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
 
-        .wykres-box {
-            background: #111118;
-            border: 1px solid #1e1e2e;
-            border-radius: 14px;
-            padding: 24px;
-        }
+  .kpi:not(:last-child) {
+    padding-right: 44px;
+    border-right: 1px solid var(--b);
+  }
 
-        .wykres-box h3 {
-            color: #444;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
-            font-weight: 400;
-        }
+  .kpi:not(:first-child) { padding-left: 44px; }
 
-        .dolna-sekcja {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
+  .kpi:nth-child(1) { animation-delay:   0ms; }
+  .kpi:nth-child(2) { animation-delay:  80ms; }
+  .kpi:nth-child(3) { animation-delay: 160ms; }
+  .kpi:nth-child(4) { animation-delay: 240ms; }
 
-        .formularz {
-            background: #111118;
-            border: 1px solid #1e1e2e;
-            border-radius: 14px;
-            padding: 24px;
-        }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-        .formularz h2 {
-            color: #444;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
-            font-weight: 400;
-        }
+  .kpi-tag {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
-        .formularz p { margin-bottom: 10px; }
+  .kpi-tag::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
 
-        .formularz label {
-            display: block;
-            color: #444;
-            font-size: 12px;
-            margin-bottom: 4px;
-        }
+  .kpi.expense  .kpi-tag::before { background: var(--accent); }
+  .kpi.income   .kpi-tag::before { background: var(--income); }
+  .kpi.balance  .kpi-tag::before { background: #6e8efb; }
+  .kpi.budget   .kpi-tag::before { background: rgba(244,244,248,0.35); }
 
-        .formularz input,
-        .formularz select,
-        .formularz textarea {
-            width: 100%;
-            padding: 10px 12px;
-            background: #0a0a0f;
-            border: 1px solid #1e1e2e;
-            border-radius: 8px;
-            color: white;
-            font-size: 14px;
-            margin-bottom: 10px;
-            transition: border-color 0.2s;
-        }
+  .kpi-val {
+    font-size: clamp(38px, 3.6vw, 60px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 10px;
+    font-family: var(--mono);
+  }
 
-        .formularz input:focus,
-        .formularz select:focus,
-        .formularz textarea:focus {
-            outline: none;
-            border-color: #0F57FC;
-        }
+  .kpi.expense  .kpi-val { color: var(--accent); }
+  .kpi.income   .kpi-val { color: var(--income); }
+  .kpi.balance  .kpi-val { color: #c7d2fe; }
+  .kpi.budget   .kpi-val { color: var(--t1); }
 
-        .formularz select option { background: #111118; }
+  .kpi-unit {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--t3);
+    margin-left: 4px;
+  }
 
-        .btn {
-            background: linear-gradient(135deg, #0F57FC, #0FD4FC);
-            color: white;
-            padding: 11px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            width: 100%;
-            font-weight: 600;
-            transition: opacity 0.2s;
-        }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--t3);
+    font-weight: 300;
+    font-family: var(--mono);
+  }
 
-        .btn:hover { opacity: 0.85; }
+  /* ────────────── CHARTS ────────────── */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    border-bottom: 1px solid var(--b);
+    margin-top: 0;
+  }
 
-        .tabela-box {
-            background: #111118;
-            border: 1px solid #1e1e2e;
-            border-radius: 14px;
-            padding: 24px;
-            overflow-y: auto;
-            max-height: 500px;
-        }
+  .chart-block { padding: 36px 0; }
 
-        .tabela-box h2 {
-            color: #444;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
-            font-weight: 400;
-        }
+  .chart-block:first-child {
+    padding-right: 52px;
+    border-right: 1px solid var(--b);
+  }
 
-        table { width: 100%; border-collapse: collapse; }
+  .chart-block:last-child { padding-left: 52px; }
 
-        th {
-            color: #333;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            padding: 8px 10px;
-            text-align: left;
-            border-bottom: 1px solid #1a1a2a;
-            font-weight: 400;
-        }
+  .chart-title {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
+    margin-bottom: 24px;
+  }
 
-        td {
-            padding: 12px 10px;
-            border-bottom: 1px solid #111118;
-            font-size: 14px;
-            color: #aaa;
-        }
+  .chart-wrap { position: relative; width: 100%; height: 230px; }
 
-        tr:hover td { background: #13131f; }
+  /* trend */
+  .trend-block { padding: 32px 0; border-bottom: 1px solid var(--b); }
 
-        .wydatek-kwota { color: #ff4d6d; font-weight: 600; }
-        .przychod-kwota { color: #0FF2DB; font-weight: 600; }
+  .trend-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
 
-        .btn-ikona {
-            border: none;
-            padding: 5px 10px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 500;
-        }
+  .trend-legend {
+    display: flex;
+    gap: 20px;
+  }
 
-        .btn-edytuj { background: rgba(15,87,252,0.15); color: #0F57FC; }
-        .btn-usun { background: rgba(255,77,109,0.15); color: #ff4d6d; }
+  .tleg {
+    font-size: 10px;
+    color: var(--t3);
+    font-family: var(--mono);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
-        .pusty { color: #333; text-align: center; padding: 30px; font-size: 14px; }
-    </style>
+  .tleg-line { width: 18px; height: 1px; }
+
+  .trend-wrap { position: relative; width: 100%; height: 140px; }
+
+  /* ────────────── PANELS ────────────── */
+  .panels-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--b);
+  }
+
+  .panel { padding: 36px 0; }
+
+  .panel:not(:last-child) {
+    padding-right: 44px;
+    border-right: 1px solid var(--b);
+  }
+
+  .panel:not(:first-child) { padding-left: 44px; }
+
+  .panel-title {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
+    margin-bottom: 24px;
+  }
+
+  /* limits */
+  .limit-item {
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--b);
+  }
+  .limit-item:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .limit-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .limit-name { font-size: 13px; font-weight: 500; color: var(--t1); }
+
+  .limit-vals {
+    font-size: 11px;
+    color: var(--t3);
+    font-family: var(--mono);
+  }
+
+  .progress {
+    height: 1px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 1px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 1px;
+  }
+
+  .progress-ok   { background: var(--income); }
+  .progress-warn { background: var(--accent); }
+
+  /* goals */
+  .goal-item {
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--b);
+  }
+  .goal-item:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .goal-name { font-size: 13px; font-weight: 500; color: var(--t1); }
+
+  .goal-meta {
+    font-size: 11px;
+    color: var(--t3);
+    font-family: var(--mono);
+    margin: 5px 0 8px;
+  }
+
+  /* recurring */
+  .recur-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .recur-item:last-child { border-bottom: none; }
+
+  .recur-name { font-size: 13px; font-weight: 500; }
+
+  .recur-meta {
+    font-size: 11px;
+    color: var(--t3);
+    font-family: var(--mono);
+    margin-top: 2px;
+  }
+
+  .recur-right { display: flex; align-items: center; gap: 10px; }
+
+  /* ────────────── BADGES ────────────── */
+  .badge {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-family: var(--mono);
+  }
+
+  .badge-expense  { background: var(--accent-dim); color: var(--accent); }
+  .badge-income   { background: var(--income-dim);  color: var(--income); }
+  .badge-recur    { background: rgba(110,142,251,0.1); color: #8fa8ff; }
+
+  /* ────────────── FORMS ────────────── */
+  .fg {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+
+  .fg label,
+  .fg-label {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
+  }
+
+  .fg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  input, select, textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid var(--b);
+    border-radius: 6px;
+    padding: 9px 12px;
+    color: var(--t1);
+    font-size: 13px;
+    font-family: 'Outfit', sans-serif;
+    outline: none;
+    transition: border-color 0.2s cubic-bezier(0.16,1,0.3,1);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(244,244,248,0.28);
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--t3); }
+  select option { background: #0e0e1c; }
+
+  input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+
+  /* ────────────── BUTTONS ────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.1s cubic-bezier(0.16,1,0.3,1);
+    white-space: nowrap;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--t1);
+    color: var(--bg);
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .btn-primary:hover { opacity: 0.82; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--t3);
+    border: 1px solid var(--b);
+    padding: 6px 12px;
+    font-size: 10px;
+  }
+
+  .btn-ghost:hover { border-color: var(--b2); color: var(--t1); }
+
+  .btn-danger {
+    background: transparent;
+    color: rgba(214,56,56,0.55);
+    border: 1px solid rgba(214,56,56,0.14);
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+
+  .btn-danger:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ────────────── TRANSACTIONS ────────────── */
+  .tx-section { margin-top: 0; }
+
+  .tx-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .export-link {
+    font-size: 10px;
+    color: var(--t3);
+    text-decoration: none;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+  }
+
+  .export-link:hover { color: var(--t1); }
+
+  .filter-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto auto;
+    gap: 8px;
+    margin-bottom: 16px;
+    align-items: end;
+  }
+
+  .add-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto auto;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--b);
+    align-items: end;
+  }
+
+  .add-row input,
+  .add-row select,
+  .filter-row input,
+  .filter-row select { font-size: 12px; padding: 8px 10px; }
+
+  .col-label {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
+    margin-bottom: 5px;
+  }
+
+  .btn-add {
+    background: var(--t1);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    padding: 9px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-add:hover  { opacity: 0.82; }
+  .btn-add:active { transform: scale(0.97); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  th {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--b);
+  }
+
+  td {
+    padding: 14px 12px;
+    font-size: 13px;
+    color: var(--t2);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    vertical-align: middle;
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.014); }
+
+  .tx-exp { color: var(--accent);  font-family: var(--mono); font-size: 13px; font-weight: 500; }
+  .tx-inc { color: var(--income); font-family: var(--mono); font-size: 13px; font-weight: 500; }
+  .tx-date { color: var(--t3); font-family: var(--mono); font-size: 11px; }
+  .tx-cat  { color: var(--t3); font-family: var(--mono); font-size: 11px; }
+  .tx-acts { display: flex; gap: 6px; }
+
+  .empty {
+    text-align: center;
+    padding: 44px 0;
+    color: var(--t3);
+    font-size: 12px;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .form-error {
+    background: rgba(214,56,56,0.07);
+    border: 1px solid rgba(214,56,56,0.18);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+
+  /* ────────────── REVEAL ────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.55s cubic-bezier(0.16,1,0.3,1),
+                transform 0.55s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .reveal.in  { opacity: 1; transform: translateY(0); }
+  .rv1 { transition-delay: 0.07s; }
+  .rv2 { transition-delay: 0.14s; }
+  .rv3 { transition-delay: 0.21s; }
+
+  /* ────────────── RESPONSIVE ────────────── */
+  @media (max-width: 1100px) {
+    .wrap  { padding: 0 28px 80px; }
+    .hdr   { padding: 16px 28px; grid-template-columns: 120px 1fr 120px; }
+    .kpi-strip { grid-template-columns: 1fr 1fr; }
+    .kpi:nth-child(2) { border-right: none; padding-right: 0; }
+    .kpi:nth-child(3) { border-right: 1px solid var(--b); }
+    .kpi:nth-child(4) { }
+    .charts-row { grid-template-columns: 1fr; }
+    .chart-block:first-child { border-right: none; padding-right: 0; border-bottom: 1px solid var(--b); }
+    .chart-block:last-child  { padding-left: 0; }
+    .panels-row { grid-template-columns: 1fr; }
+    .panel:not(:last-child) { border-right: none; padding-right: 0; border-bottom: 1px solid var(--b); }
+    .panel:not(:first-child) { padding-left: 0; }
+    .filter-row { grid-template-columns: 1fr 1fr; }
+    .add-row    { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 20px 60px; }
+    .hdr  { padding: 14px 20px; grid-template-columns: 1fr auto; }
+    .hdr-nav { display: none; }
+    .kpi-strip { grid-template-columns: 1fr 1fr; }
+    .filter-row { grid-template-columns: 1fr; }
+    .add-row    { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
 <body>
-    <div class="header">
-        <h1>VelaKorr</h1>
-        <nav class="nav">
-            <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'dashboard' %}" class="active">Finanse</a>
-            <a href="{% url 'lista_nawykow' %}">Nawyki</a>
-            <a href="{% url 'lista_tematow' %}">Nauka</a>
-            <a href="{% url 'wylogowanie' %}" class="wyloguj">Wyloguj</a>
-        </nav>
+
+<!-- ── HEADER ── -->
+<header class="hdr">
+  <span class="hdr-logo">VelaKorr<span></span></span>
+  <nav class="hdr-nav">
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'dashboard' %}" class="active">Finanse</a>
+    <a href="{% url 'lista_nawykow' %}">Nawyki</a>
+    <a href="{% url 'lista_tematow' %}">Nauka</a>
+  </nav>
+  <div class="hdr-right">
+    <a href="{% url 'wylogowanie' %}" class="hdr-logout">
+      Wyloguj
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M4.5 1.5H2a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5h2.5M7.5 8.5 10 6l-2.5-2.5M10 6H4.5"/>
+      </svg>
+    </a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ── 01 KPI STRIP ── -->
+  <p class="slabel">01 &mdash; Przeglad finansow</p>
+  <div class="kpi-strip">
+    <div class="kpi expense">
+      <p class="kpi-tag">Wydatki</p>
+      <div class="kpi-val">{{ suma_wydatkow }}<span class="kpi-unit">zł</span></div>
+      <p class="kpi-sub">Lacznie</p>
+    </div>
+    <div class="kpi income">
+      <p class="kpi-tag">Przychody</p>
+      <div class="kpi-val">{{ suma_przychodow }}<span class="kpi-unit">zł</span></div>
+      <p class="kpi-sub">Lacznie</p>
+    </div>
+    <div class="kpi balance">
+      <p class="kpi-tag">Bilans</p>
+      <div class="kpi-val">{{ bilans }}<span class="kpi-unit">zł</span></div>
+      <p class="kpi-sub">Nadwyzka netto</p>
+    </div>
+    <div class="kpi budget">
+      <p class="kpi-tag">Budzet dzienny</p>
+      <div class="kpi-val">{{ budzet_dzienny }}<span class="kpi-unit">zł</span></div>
+      <p class="kpi-sub">Pozostalo dzis</p>
+    </div>
+  </div>
+
+  <!-- ── 02 CHARTS ── -->
+  <p class="slabel reveal">02 &mdash; Analiza</p>
+
+  <div class="charts-row reveal">
+    <div class="chart-block">
+      <p class="chart-title">Wydatki — ostatnie 7 dni</p>
+      <div class="chart-wrap">
+        <canvas id="chartBar" role="img" aria-label="Wydatki z ostatnich 7 dni"></canvas>
+      </div>
+    </div>
+    <div class="chart-block">
+      <p class="chart-title">Rozklad kategorii</p>
+      <div class="chart-wrap">
+        <canvas id="chartDoughnut" role="img" aria-label="Wydatki wedlug kategorii"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="trend-block reveal">
+    <div class="trend-meta">
+      <p class="chart-title">Trend miesięczny</p>
+      <div class="trend-legend">
+        <span class="tleg">
+          <span class="tleg-line" style="background: var(--income);"></span>
+          Przychody
+        </span>
+        <span class="tleg">
+          <span class="tleg-line" style="background: var(--accent); opacity:.7;"></span>
+          Wydatki
+        </span>
+      </div>
+    </div>
+    <div class="trend-wrap">
+      <canvas id="chartLine" role="img" aria-label="Trend miesięczny przychodow i wydatkow"></canvas>
+    </div>
+  </div>
+
+  <!-- ── 03 PANELS ── -->
+  <p class="slabel reveal">03 &mdash; Zarzadzanie</p>
+  <div class="panels-row">
+
+    <!-- Limity -->
+    <div class="panel reveal">
+      <p class="panel-title">Limity kategorii &mdash; {{ dzisiaj.month }}/{{ dzisiaj.year }}</p>
+
+      {% if limity %}
+        {% for limit in limity %}
+        <div class="limit-item">
+          <div class="limit-row">
+            <span class="limit-name">{{ limit.kategoria }}</span>
+            <span class="limit-vals">{{ limit.wydano }} / {{ limit.limit_kwota }} zł</span>
+          </div>
+          <div class="progress">
+            <div class="progress-fill {% if limit.procent >= 80 %}progress-warn{% else %}progress-ok{% endif %}"
+                 style="width: {{ limit.procent }}%;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px;">
+            <span style="font-size:10px; color:var(--t3); font-family:var(--mono);">{{ limit.procent }}%</span>
+            <form method="POST" action="{% url 'usun_limit' limit.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger">Usun</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">Brak limitow</div>
+      {% endif %}
+
+      <form method="POST" action="{% url 'limity' %}" style="margin-top:16px;">
+        {% csrf_token %}
+        <div class="fg"><label>Kategoria</label>{{ limit_form.kategoria }}</div>
+        <div class="fg"><label>Limit (zł)</label>{{ limit_form.limit_kwota }}</div>
+        <input type="hidden" name="miesiac" value="{{ dzisiaj.month }}">
+        <input type="hidden" name="rok"     value="{{ dzisiaj.year }}">
+        <button type="submit" class="btn btn-primary">Dodaj limit</button>
+      </form>
     </div>
 
-    <div class="container">
-        <p class="data-label">PRZEGLAD FINANSOW</p>
+    <!-- Cele -->
+    <div class="panel reveal rv1">
+      <p class="panel-title">Cele oszczednosciowe</p>
 
-        <div class="karty">
-            <div class="karta wydatki">
-                <p class="karta-label">Wydatki</p>
-                <div class="karta-wartosc">{{ suma_wydatkow }}<span>zl</span></div>
-            </div>
-            <div class="karta przychody">
-                <p class="karta-label">Przychody</p>
-                <div class="karta-wartosc">{{ suma_przychodow }}<span>zl</span></div>
-            </div>
-            <div class="karta bilans">
-                <p class="karta-label">Bilans</p>
-                <div class="karta-wartosc">{{ bilans }}<span>zl</span></div>
-            </div>
+      {% if cele %}
+        {% for cel in cele %}
+        <div class="goal-item">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span class="goal-name">{{ cel.nazwa }}</span>
+            <form method="POST" action="{% url 'usun_cel' cel.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger">Usun</button>
+            </form>
+          </div>
+          <p class="goal-meta">{{ cel.kwota_aktualna }} / {{ cel.kwota_cel }} zł &middot; {{ cel.miesiace_do_celu }} mies. &middot; {{ cel.miesieczna_skladka }} zł/mies.</p>
+          <div class="progress">
+            <div class="progress-fill progress-ok" style="width: {{ cel.procent }}%;"></div>
+          </div>
+          <form method="POST" action="{% url 'aktualizuj_cel' cel.pk %}"
+                style="display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:8px;">
+            {% csrf_token %}
+            <input type="number" name="kwota_aktualna" placeholder="Aktualna kwota" step="0.01">
+            <button type="submit" class="btn btn-ghost">Zapisz</button>
+          </form>
         </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">Brak celow</div>
+      {% endif %}
 
-        <div class="wykresy">
-            <div class="wykres-box">
-                <h3>Wydatki — ostatnie 7 dni</h3>
-                <canvas id="wykresSlupkowy"></canvas>
-            </div>
-            <div class="wykres-box">
-                <h3>Wydatki wedlug kategorii</h3>
-                <canvas id="wykresKolowy"></canvas>
-            </div>
+      <form method="POST" action="{% url 'cele_oszczednosciowe' %}" style="margin-top:16px;">
+        {% csrf_token %}
+        <div class="fg"><label>Nazwa celu</label>{{ cel_form.nazwa }}</div>
+        <div class="fg2">
+          <div class="fg"><label>Cel (zł)</label>{{ cel_form.kwota_cel }}</div>
+          <div class="fg">
+            <label>Data docelowa</label>
+            <input type="date" name="data_docelowa" min="{{ dzisiaj|date:'Y-m-d' }}" required>
+          </div>
         </div>
-
-        <div class="dolna-sekcja">
-            <div class="formularz">
-                <h2>Dodaj transakcje</h2>
-                <form method="POST">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="btn">Dodaj</button>
-                </form>
-            </div>
-
-            <div class="tabela-box">
-                <h2>Ostatnie transakcje</h2>
-                <table>
-                    <tr>
-                        <th>Tytul</th>
-                        <th>Kwota</th>
-                        <th>Kategoria</th>
-                        <th>Data</th>
-                        <th>Akcje</th>
-                    </tr>
-                    {% for wydatek in wydatki %}
-                    <tr>
-                        <td>{{ wydatek.tytul }}</td>
-                        <td class="{% if wydatek.typ == 'wydatek' %}wydatek-kwota{% else %}przychod-kwota{% endif %}">
-                            {% if wydatek.typ == 'wydatek' %}-{% endif %}{{ wydatek.kwota }} zl
-                        </td>
-                        <td>{{ wydatek.kategoria }}</td>
-                        <td>{{ wydatek.data }}</td>
-                        <td>
-                            <a href="{% url 'edytuj_wydatek' wydatek.pk %}">
-                                <button class="btn-ikona btn-edytuj">Edytuj</button>
-                            </a>
-                            <a href="{% url 'usun_wydatek' wydatek.pk %}">
-                                <button class="btn-ikona btn-usun">Usun</button>
-                            </a>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="5" class="pusty">Brak transakcji</td></tr>
-                    {% endfor %}
-                </table>
-            </div>
+        {% if cel_form.errors %}
+        <div class="form-error">
+          {% for field in cel_form %}{% for error in field.errors %}{{ error }}{% endfor %}{% endfor %}
         </div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">Dodaj cel</button>
+      </form>
     </div>
 
-    <script>
-        const etykietyDni = {{ dni_etykiety|safe }};
-        const wartosciDni = {{ dni_wartosci|safe }};
-        const etykietyKat = {{ wykres_etykiety|safe }};
-        const wartosciKat = {{ wykres_wartosci|safe }};
+    <!-- Cykliczne -->
+    <div class="panel reveal rv2">
+      <p class="panel-title">Transakcje cykliczne</p>
 
-        Chart.defaults.color = '#444';
-        Chart.defaults.borderColor = '#1a1a2a';
+      {% if transakcje_cykliczne %}
+        {% for t in transakcje_cykliczne %}
+        <div class="recur-item">
+          <div>
+            <p class="recur-name">{{ t.tytul }}</p>
+            <p class="recur-meta">{{ t.czestotliwosc }} &middot; {{ t.kwota }} zł</p>
+          </div>
+          <div class="recur-right">
+            <span class="badge {% if t.typ == 'wydatek' %}badge-expense{% else %}badge-income{% endif %}">{{ t.typ }}</span>
+            <form method="POST" action="{% url 'usun_transakcje_cykliczna' t.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger">Usun</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">Brak transakcji cyklicznych</div>
+      {% endif %}
 
-        new Chart(document.getElementById('wykresSlupkowy'), {
-            type: 'bar',
-            data: {
-                labels: etykietyDni,
-                datasets: [{
-                    data: wartosciDni,
-                    backgroundColor: 'rgba(15,87,252,0.6)',
-                    borderColor: '#0F57FC',
-                    borderWidth: 1,
-                    borderRadius: 6,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { display: false } },
-                scales: {
-                    y: { beginAtZero: true, grid: { color: '#1a1a2a' } },
-                    x: { grid: { display: false } }
-                }
-            }
-        });
+      <form method="POST" action="{% url 'transakcje_cykliczne' %}" style="margin-top:16px;">
+        {% csrf_token %}
+        <div class="fg"><label>Tytul</label>{{ cykliczna_form.tytul }}</div>
+        <div class="fg2">
+          <div class="fg"><label>Kwota</label>{{ cykliczna_form.kwota }}</div>
+          <div class="fg"><label>Typ</label>{{ cykliczna_form.typ }}</div>
+          <div class="fg"><label>Czestotliwosc</label>{{ cykliczna_form.czestotliwosc }}</div>
+          <div class="fg"><label>Dzien mies.</label>{{ cykliczna_form.dzien_miesiaca }}</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Dodaj</button>
+      </form>
+    </div>
 
-        new Chart(document.getElementById('wykresKolowy'), {
-            type: 'doughnut',
-            data: {
-                labels: etykietyKat,
-                datasets: [{
-                    data: wartosciKat,
-                    backgroundColor: ['#0F57FC','#ff4d6d','#0FF2DB','#0FD4FC','#8e24aa','#fb8c00'],
-                    borderWidth: 0,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { position: 'bottom', labels: { color: '#444', padding: 15 } } },
-                cutout: '65%'
-            }
-        });
-    </script>
+  </div>
+
+  <!-- ── 04 TRANSACTIONS ── -->
+  <p class="slabel reveal">04 &mdash; Transakcje</p>
+  <div class="tx-section reveal">
+
+    <div class="tx-top">
+      <span style="font-size:10px; color:var(--t3); font-family:var(--mono); letter-spacing:0.12em; text-transform:uppercase;">Historia</span>
+      <a href="{% url 'eksport_csv' %}" class="export-link">
+        CSV
+        <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M5.5 1v7M2 6l3.5 3.5L9 6"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- filter -->
+    <form method="GET" class="filter-row">
+      {{ filtr_form.szukaj }}
+      {{ filtr_form.typ }}
+      {{ filtr_form.kategoria }}
+      {{ filtr_form.data_od }}
+      {{ filtr_form.data_do }}
+      <button type="submit" class="btn btn-ghost">Filtruj</button>
+      <a href="{% url 'dashboard' %}" class="btn btn-ghost">Reset</a>
+    </form>
+
+    <!-- add -->
+    <form method="POST">
+      {% csrf_token %}
+      <div class="add-row">
+        <div>
+          <p class="col-label">Tytul</p>
+          {{ form.tytul }}
+        </div>
+        <div>
+          <p class="col-label">Kwota</p>
+          {{ form.kwota }}
+        </div>
+        <div>
+          <p class="col-label">Typ</p>
+          {{ form.typ }}
+        </div>
+        <div>
+          <p class="col-label">Kategoria</p>
+          {{ form.kategoria }}
+        </div>
+        <div>
+          <p class="col-label">Cykliczna</p>
+          {{ form.jest_cykliczny }}
+        </div>
+        <div>
+          <p class="col-label">&nbsp;</p>
+          <button type="submit" class="btn-add">Dodaj</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- table -->
+    <table>
+      <thead>
+        <tr>
+          <th>Tytul</th>
+          <th>Kwota</th>
+          <th>Typ</th>
+          <th>Kategoria</th>
+          <th>Data</th>
+          <th>Akcje</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for wydatek in wydatki %}
+        <tr>
+          <td>
+            {{ wydatek.tytul }}
+            {% if wydatek.jest_cykliczny %}
+              <span class="badge badge-recur" style="margin-left:6px;">cykl.</span>
+            {% endif %}
+          </td>
+          <td class="{% if wydatek.typ == 'wydatek' %}tx-exp{% else %}tx-inc{% endif %}">
+            {% if wydatek.typ == 'wydatek' %}&minus;{% endif %}{{ wydatek.kwota }} zł
+          </td>
+          <td>
+            <span class="badge {% if wydatek.typ == 'wydatek' %}badge-expense{% else %}badge-income{% endif %}">
+              {{ wydatek.typ }}
+            </span>
+          </td>
+          <td class="tx-cat">{{ wydatek.kategoria|default:"&mdash;" }}</td>
+          <td class="tx-date">{{ wydatek.data }}</td>
+          <td class="tx-acts">
+            <a href="{% url 'edytuj_wydatek' wydatek.pk %}">
+              <button class="btn btn-ghost">Edytuj</button>
+            </a>
+            <a href="{% url 'usun_wydatek' wydatek.pk %}">
+              <button class="btn btn-danger">Usun</button>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6"><div class="empty">Brak transakcji</div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+  // ── Chart global defaults ──────────────────────────
+  const _gc = 'rgba(255,255,255,0.05)';
+  const _tc = 'rgba(244,244,248,0.22)';
+  const _tip = {
+    backgroundColor: '#0c0c1a',
+    borderColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    titleColor: 'rgba(244,244,248,0.45)',
+    bodyColor: '#f4f4f8',
+    padding: 12,
+    displayColors: false,
+    cornerRadius: 6,
+  };
+
+  // Bar
+  new Chart(document.getElementById('chartBar'), {
+    type: 'bar',
+    data: {
+      labels: {{ dni_etykiety|safe }},
+      datasets: [{
+        data: {{ dni_wartosci|safe }},
+        backgroundColor: 'rgba(214,56,56,0.65)',
+        hoverBackgroundColor: 'rgba(214,56,56,1)',
+        borderRadius: 3,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: _tip },
+      scales: {
+        y: { beginAtZero: true, grid: { color: _gc }, ticks: { color: _tc, font: { size: 10, family: "'JetBrains Mono'" } }, border: { display: false } },
+        x: { grid: { display: false }, ticks: { color: _tc, font: { size: 10, family: "'JetBrains Mono'" } }, border: { display: false } }
+      }
+    }
+  });
+
+  // Doughnut
+  new Chart(document.getElementById('chartDoughnut'), {
+    type: 'doughnut',
+    data: {
+      labels: {{ wykres_etykiety|safe }},
+      datasets: [{
+        data: {{ wykres_wartosci|safe }},
+        backgroundColor: ['#d63838','#00c98d','#6e8efb','#e09c35','#5ba3c9','#a370d8'],
+        borderWidth: 0,
+        hoverOffset: 5,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '70%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: _tc, font: { size: 10, family: "'JetBrains Mono'" }, padding: 12, boxWidth: 8, boxHeight: 8 }
+        },
+        tooltip: _tip,
+      }
+    }
+  });
+
+  // Line
+  new Chart(document.getElementById('chartLine'), {
+    type: 'line',
+    data: {
+      labels: {{ miesiace_etykiety|safe }},
+      datasets: [
+        {
+          label: 'Przychody',
+          data: {{ miesiace_przychody|safe }},
+          borderColor: '#00c98d',
+          backgroundColor: 'rgba(0,201,141,0.05)',
+          borderWidth: 1.5,
+          fill: true, tension: 0.4,
+          pointRadius: 2, pointHoverRadius: 4,
+        },
+        {
+          label: 'Wydatki',
+          data: {{ miesiace_wydatki|safe }},
+          borderColor: 'rgba(214,56,56,0.65)',
+          backgroundColor: 'rgba(214,56,56,0.04)',
+          borderWidth: 1.5,
+          fill: true, tension: 0.4,
+          pointRadius: 2, pointHoverRadius: 4,
+          borderDash: [4,4],
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { ..._tip, mode: 'index', intersect: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: _gc }, ticks: { color: _tc, font: { size: 10, family: "'JetBrains Mono'" } }, border: { display: false } },
+        x: { grid: { display: false }, ticks: { color: _tc, font: { size: 10, family: "'JetBrains Mono'" } }, border: { display: false } }
+      }
+    }
+  });
+
+  // ── Scroll reveal ──────────────────────────────────
+  const ro = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
+    }),
+    { threshold: 0.06 }
+  );
+  document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+</script>
 </body>
 </html>

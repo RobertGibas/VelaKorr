@@ -1,83 +1,182 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VelaKorr — Nauka</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; }
-        .header { background: #8e24aa; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
-        .header h1 { font-size: 24px; }
-        .nav { display: flex; gap: 20px; align-items: center; }
-        .nav a { color: white; text-decoration: none; font-size: 15px; opacity: 0.9; }
-        .nav a:hover { opacity: 1; }
-        .nav a.wyloguj { background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 6px; }
-        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
-        .temat-karta { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 15px; }
-        .temat-info { flex: 1; }
-        .temat-info h3 { font-size: 18px; color: #333; margin-bottom: 5px; }
-        .temat-info p { color: #888; font-size: 13px; }
-        .badge { padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-right: 8px; }
-        .badge-fiszki { background: #f3e5f5; color: #8e24aa; }
-        .badge-powtorki { background: #fce4ec; color: #e53935; }
-        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
-        .btn-fiszki { background: #f3e5f5; color: #8e24aa; }
-        .btn-powtarzaj { background: #8e24aa; color: white; }
-        .btn:hover { opacity: 0.9; }
-        .formularz { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-top: 30px; }
-        .formularz h2 { margin-bottom: 15px; color: #333; }
-        .formularz input, .formularz textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; margin-bottom: 10px; }
-        .btn-dodaj { background: #8e24aa; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; }
-        .pusty { text-align: center; color: #999; padding: 40px; background: white; border-radius: 12px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VelaKorr — Nauka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#06060f; --b:rgba(255,255,255,0.07); --b2:rgba(255,255,255,0.14);
+    --t1:#f4f4f8; --t2:rgba(244,244,248,0.45); --t3:rgba(244,244,248,0.22);
+    --accent:#d63838; --done:#00c98d; --mono:'JetBrains Mono',monospace;
+  }
+  body::after {
+    content:''; position:fixed; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    background-size:300px 300px; pointer-events:none; z-index:998;
+  }
+  body { font-family:'Outfit',sans-serif; background:var(--bg); min-height:100dvh; color:var(--t1); }
+
+  .hdr { display:grid; grid-template-columns:160px 1fr 160px; align-items:center; padding:18px 48px; border-bottom:1px solid var(--b); position:sticky; top:0; background:rgba(6,6,15,0.88); backdrop-filter:blur(24px); z-index:200; }
+  .hdr-logo { font-size:13px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; font-family:var(--mono); }
+  .hdr-logo span { display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--accent); margin-left:3px; vertical-align:middle; position:relative; top:-1px; }
+  .hdr-nav { display:flex; justify-content:center; gap:28px; }
+  .hdr-nav a { font-size:11px; font-weight:400; letter-spacing:0.08em; text-transform:uppercase; color:var(--t3); text-decoration:none; transition:color 0.2s; }
+  .hdr-nav a:hover, .hdr-nav a.active { color:var(--t1); }
+  .hdr-nav a.active { position:relative; }
+  .hdr-nav a.active::after { content:''; position:absolute; bottom:-4px; left:0; right:0; height:1px; background:var(--accent); }
+  .hdr-logout { justify-self:end; font-size:11px; color:var(--t3); text-decoration:none; font-family:var(--mono); letter-spacing:0.08em; text-transform:uppercase; display:inline-flex; align-items:center; gap:7px; transition:color 0.2s; }
+  .hdr-logout:hover { color:var(--t1); }
+
+  .wrap { max-width:1400px; margin:0 auto; padding:0 48px 96px; }
+
+  .slabel { font-size:10px; font-weight:300; letter-spacing:0.16em; text-transform:uppercase; color:var(--t3); font-family:var(--mono); padding:36px 0 22px; display:flex; align-items:center; gap:14px; }
+  .slabel::after { content:''; flex:1; height:1px; background:var(--b); }
+
+  .layout { display:grid; grid-template-columns:1fr 360px; gap:0; border-top:1px solid var(--b); }
+  .col-left { padding-right:48px; border-right:1px solid var(--b); }
+  .col-right { padding-left:48px; }
+
+  /* topic row */
+  .topic-row { display:flex; align-items:center; gap:16px; padding:20px 0; border-bottom:1px solid var(--b); opacity:0; animation:fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
+  @keyframes fadeUp { to { opacity:1; transform:translateY(0); } from { opacity:0; transform:translateY(12px); } }
+  .topic-row:nth-child(1){animation-delay:0ms} .topic-row:nth-child(2){animation-delay:60ms}
+  .topic-row:nth-child(3){animation-delay:120ms} .topic-row:nth-child(4){animation-delay:180ms}
+  .topic-row:nth-child(5){animation-delay:240ms}
+
+  .topic-info { flex:1; min-width:0; }
+  .topic-name { font-size:15px; font-weight:600; margin-bottom:5px; }
+  .topic-meta { display:flex; gap:12px; align-items:center; }
+  .meta-item { font-size:11px; color:var(--t3); font-family:var(--mono); display:flex; align-items:center; gap:5px; }
+  .meta-item::before { content:''; width:4px; height:4px; border-radius:50%; flex-shrink:0; }
+  .meta-fiszki::before { background:var(--t3); }
+  .meta-due::before { background:var(--accent); }
+  .meta-due { color:var(--accent); }
+
+  .topic-actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:7px 14px; border:none; border-radius:5px; cursor:pointer; font-size:11px; font-weight:600; font-family:'Outfit',sans-serif; letter-spacing:0.07em; text-transform:uppercase; text-decoration:none; transition:opacity 0.2s, transform 0.1s; }
+  .btn:active { transform:scale(0.97); }
+  .btn-ghost { background:transparent; color:var(--t3); border:1px solid var(--b); }
+  .btn-ghost:hover { border-color:var(--b2); color:var(--t1); }
+  .btn-primary { background:var(--t1); color:var(--bg); }
+  .btn-primary:hover { opacity:0.82; }
+  .btn-due { background:rgba(214,56,56,0.10); color:var(--accent); border:1px solid rgba(214,56,56,0.2); }
+  .btn-due:hover { background:rgba(214,56,56,0.18); }
+
+  .empty { padding:44px 0; color:var(--t3); font-size:12px; font-family:var(--mono); letter-spacing:0.08em; text-transform:uppercase; }
+
+  /* form */
+  .form-title { font-size:10px; font-weight:300; letter-spacing:0.14em; text-transform:uppercase; color:var(--t3); font-family:var(--mono); margin-bottom:20px; padding-top:32px; }
+  .fg { display:flex; flex-direction:column; gap:5px; margin-bottom:12px; }
+  .fg label { font-size:10px; font-weight:300; letter-spacing:0.10em; text-transform:uppercase; color:var(--t3); font-family:var(--mono); }
+  input, textarea, select { width:100%; background:rgba(255,255,255,0.035); border:1px solid var(--b); border-radius:6px; padding:9px 12px; color:var(--t1); font-size:13px; font-family:'Outfit',sans-serif; outline:none; transition:border-color 0.2s; resize:vertical; -webkit-appearance:none; }
+  input:focus, textarea:focus { border-color:var(--b2); }
+  input::placeholder, textarea::placeholder { color:var(--t3); }
+  .btn-submit { width:100%; padding:10px; background:var(--t1); color:var(--bg); border:none; border-radius:6px; cursor:pointer; font-size:11px; font-weight:700; font-family:'Outfit',sans-serif; letter-spacing:0.08em; text-transform:uppercase; margin-top:10px; transition:opacity 0.2s; }
+  .btn-submit:hover { opacity:0.82; }
+
+  /* stats panel */
+  .stats-panel { padding-top:32px; }
+  .stat-row { display:flex; justify-content:space-between; align-items:baseline; padding:12px 0; border-bottom:1px solid var(--b); }
+  .stat-label { font-size:11px; color:var(--t3); font-family:var(--mono); }
+  .stat-val { font-size:20px; font-weight:700; letter-spacing:-0.03em; font-family:var(--mono); }
+  .stat-val.accent { color:var(--accent); }
+  .stat-val.done   { color:var(--done); }
+
+  @media (max-width:1024px) {
+    .wrap { padding:0 28px 80px; }
+    .hdr  { padding:16px 28px; grid-template-columns:120px 1fr 120px; }
+    .layout { grid-template-columns:1fr; }
+    .col-left { padding-right:0; border-right:none; border-bottom:1px solid var(--b); padding-bottom:40px; }
+    .col-right { padding-left:0; }
+  }
+  @media (max-width:640px) {
+    .wrap { padding:0 20px 60px; }
+    .hdr  { padding:14px 20px; grid-template-columns:1fr auto; }
+    .hdr-nav { display:none; }
+  }
+</style>
 </head>
 <body>
-    <div class="header">
-        <h1>VelaKorr — Nauka</h1>
-        <nav class="nav">
-            <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'dashboard' %}">Finanse</a>
-            <a href="{% url 'lista_nawykow' %}">Nawyki</a>
-            <a href="{% url 'lista_tematow' %}">Nauka</a>
-            <a href="{% url 'wylogowanie' %}" class="wyloguj">Wyloguj</a>
-        </nav>
-    </div>
 
-    <div class="container">
-        {% for temat in tematy %}
-        <div class="temat-karta">
-            <div class="temat-info">
-                <h3>{{ temat.nazwa }}</h3>
-                <p>
-                    <span class="badge badge-fiszki">{{ temat.liczba_fiszek }} fiszek</span>
-                    {% if temat.fiszki_do_powtorzenia > 0 %}
-                    <span class="badge badge-powtorki">{{ temat.fiszki_do_powtorzenia }} do powtorzenia</span>
-                    {% endif %}
-                </p>
-            </div>
-            <a href="{% url 'lista_fiszek' temat.pk %}" class="btn btn-fiszki">Fiszki</a>
-            {% if temat.liczba_fiszek > 0 %}
-            <a href="{% url 'powtarzaj' temat.pk %}" class="btn btn-powtarzaj">
-                Powtarzaj {% if temat.fiszki_do_powtorzenia > 0 %}({{ temat.fiszki_do_powtorzenia }}){% endif %}
-            </a>
+<header class="hdr">
+  <span class="hdr-logo">VelaKorr<span></span></span>
+  <nav class="hdr-nav">
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'dashboard' %}">Finanse</a>
+    <a href="{% url 'lista_nawykow' %}">Nawyki</a>
+    <a href="{% url 'lista_tematow' %}" class="active">Nauka</a>
+  </nav>
+  <a href="{% url 'wylogowanie' %}" class="hdr-logout">
+    Wyloguj
+    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path d="M4 1.5H2a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h2M7 7.5 9.5 5 7 2.5M9.5 5H4"/>
+    </svg>
+  </a>
+</header>
+
+<div class="wrap">
+  <p class="slabel">01 &mdash; Nauka</p>
+
+  <div class="layout">
+    <div class="col-left">
+
+      {% for temat in tematy %}
+      <div class="topic-row">
+        <div class="topic-info">
+          <p class="topic-name">{{ temat.nazwa }}</p>
+          <div class="topic-meta">
+            <span class="meta-item meta-fiszki">{{ temat.liczba_fiszek }} fiszek</span>
+            {% if temat.fiszki_do_powtorzenia > 0 %}
+            <span class="meta-item meta-due">{{ temat.fiszki_do_powtorzenia }} do powtorzenia</span>
             {% endif %}
+          </div>
         </div>
-        {% empty %}
-        <div class="pusty">
-            <p>Brak tematow — dodaj pierwszy ponizej!</p>
+        <div class="topic-actions">
+          <a href="{% url 'statystyki_tematu' temat.pk %}" class="btn btn-ghost">Statystyki</a>
+          <a href="{% url 'lista_fiszek' temat.pk %}" class="btn btn-ghost">Fiszki</a>
+          {% if temat.liczba_fiszek > 0 %}
+          <a href="{% url 'powtarzaj' temat.pk %}" class="btn {% if temat.fiszki_do_powtorzenia > 0 %}btn-due{% else %}btn-primary{% endif %}">
+            Powtarzaj{% if temat.fiszki_do_powtorzenia > 0 %} ({{ temat.fiszki_do_powtorzenia }}){% endif %}
+          </a>
+          {% endif %}
         </div>
-        {% endfor %}
+      </div>
+      {% empty %}
+      <div class="empty">Brak tematow &mdash; dodaj pierwszy</div>
+      {% endfor %}
 
-        <div class="formularz">
-            <h2>Dodaj temat</h2>
-            <form method="POST">
-                {% csrf_token %}
-                <input type="text" name="nazwa" placeholder="Nazwa tematu np. Django, AWS, Angielski" required>
-                <textarea name="opis" placeholder="Opis (opcjonalnie)" rows="2"></textarea>
-                <button type="submit" class="btn-dodaj">Dodaj temat</button>
-            </form>
-        </div>
     </div>
+
+    <div class="col-right">
+      <p class="form-title">Nowy temat</p>
+      <form method="POST">
+        {% csrf_token %}
+        <div class="fg"><label>Nazwa</label>
+          <input type="text" name="nazwa" placeholder="np. Django, AWS, Angielski" required>
+        </div>
+        <div class="fg"><label>Opis (opcjonalnie)</label>
+          <textarea name="opis" rows="2" placeholder="Krotki opis..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Dodaj temat</button>
+      </form>
+
+      <div class="stats-panel">
+        <p class="form-title" style="padding-top:28px;">Dzisiaj</p>
+        <div class="stat-row">
+            <span class="stat-label">Do powtorzenia</span>
+            <span class="stat-val accent">{{ total_do_powtorzenia }}</span>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>

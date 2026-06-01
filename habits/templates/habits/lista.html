@@ -1,96 +1,605 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VelaKorr — Nawyki</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; }
-        .header { background: #43a047; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
-        .header h1 { font-size: 24px; }
-        .nav { display: flex; gap: 20px; align-items: center; }
-        .nav a { color: white; text-decoration: none; font-size: 15px; opacity: 0.9; }
-        .nav a:hover { opacity: 1; }
-        .nav a.wyloguj { background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 6px; }
-        .container { max-width: 700px; margin: 30px auto; padding: 0 20px; }
-        .data { text-align: center; color: #888; margin-bottom: 20px; font-size: 15px; }
-        .nawyk-karta { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 15px; }
-        .nawyk-info { flex: 1; }
-        .nawyk-info h3 { font-size: 18px; color: #333; }
-        .nawyk-info p { color: #888; font-size: 13px; margin-top: 3px; }
-        .streak { background: #fff8e1; color: #f57f17; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; }
-        .btn-toggle { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; }
-        .btn-toggle.zrobiony { background: #e8f5e9; color: #43a047; }
-        .btn-toggle.niezrobiony { background: #f5f5f5; color: #888; }
-        .btn-usun { background: #fce8e6; border: none; color: #e53935; cursor: pointer; font-size: 13px; padding: 6px 12px; border-radius: 6px; }
-        .btn-usun:hover { background: #f5c6c2; }
-        .formularz { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-top: 30px; }
-        .formularz h2 { margin-bottom: 15px; color: #333; }
-        .formularz input, .formularz select, .formularz textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; margin-bottom: 10px; }
-        .btn-dodaj { background: #43a047; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; }
-        .btn-dodaj:hover { background: #388e3c; }
-        .pusty { text-align: center; color: #999; padding: 40px; background: white; border-radius: 12px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VelaKorr — Nawyki</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #06060f;
+    --b:         rgba(255,255,255,0.07);
+    --b2:        rgba(255,255,255,0.14);
+    --t1:        #f4f4f8;
+    --t2:        rgba(244,244,248,0.45);
+    --t3:        rgba(244,244,248,0.22);
+    --accent:    #d63838;
+    --done:      #00c98d;
+    --done-dim:  rgba(0,201,141,0.10);
+    --mono:      'JetBrains Mono', monospace;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    background-size: 300px 300px;
+    pointer-events: none;
+    z-index: 998;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    min-height: 100dvh;
+    color: var(--t1);
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .hdr {
+    display: grid;
+    grid-template-columns: 160px 1fr 160px;
+    align-items: center;
+    padding: 18px 48px;
+    border-bottom: 1px solid var(--b);
+    position: sticky;
+    top: 0;
+    background: rgba(6,6,15,0.88);
+    backdrop-filter: blur(24px);
+    z-index: 200;
+  }
+
+  .hdr-logo {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-family: var(--mono);
+  }
+
+  .hdr-logo span {
+    display: inline-block;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-left: 3px;
+    vertical-align: middle;
+    position: relative; top: -1px;
+  }
+
+  .hdr-nav { display: flex; justify-content: center; gap: 28px; }
+
+  .hdr-nav a {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--t3);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .hdr-nav a:hover, .hdr-nav a.active { color: var(--t1); }
+
+  .hdr-nav a.active { position: relative; }
+  .hdr-nav a.active::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hdr-logout {
+    justify-self: end;
+    font-size: 11px;
+    color: var(--t3);
+    text-decoration: none;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: color 0.2s;
+  }
+
+  .hdr-logout:hover { color: var(--t1); }
+
+  /* ── WRAP ── */
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 48px 96px; }
+
+  .slabel {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
+    padding: 36px 0 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .slabel::after { content: ''; flex: 1; height: 1px; background: var(--b); }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 0;
+    border-top: 1px solid var(--b);
+  }
+
+  .col-left  { padding-right: 48px; border-right: 1px solid var(--b); padding-top: 8px; }
+  .col-right { padding-left: 48px; padding-top: 8px; }
+
+  /* ── HABIT CARD ── */
+  .habit {
+    padding: 24px 0;
+    border-bottom: 1px solid var(--b);
+  }
+
+  .habit-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .habit-info { flex: 1; }
+
+  .habit-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .habit-name { font-size: 15px; font-weight: 600; }
+
+  .habit-cat {
+    font-size: 10px;
+    font-family: var(--mono);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--t3);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--b);
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+
+  .habit-meta {
+    font-size: 11px;
+    color: var(--t3);
+    font-family: var(--mono);
+    display: flex;
+    gap: 10px;
+  }
+
+  .habit-meta strong { color: #f0a030; font-weight: 400; }
+
+  .habit-actions { display: flex; align-items: center; gap: 8px; }
+
+  .btn-toggle {
+    padding: 7px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    transition: opacity 0.2s, transform 0.1s;
+    border: 1px solid;
+  }
+
+  .btn-toggle:active { transform: scale(0.97); }
+
+  .btn-toggle.done {
+    background: var(--done-dim);
+    color: var(--done);
+    border-color: rgba(0,201,141,0.25);
+  }
+
+  .btn-toggle.undone {
+    background: rgba(255,255,255,0.04);
+    color: var(--t3);
+    border-color: var(--b);
+  }
+
+  .btn-toggle:hover { opacity: 0.75; }
+
+  .btn-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--t3);
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s;
+  }
+
+  .btn-del:hover { color: var(--accent); }
+
+  /* ── WEEK STRIP ── */
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 14px; }
+
+  .day { text-align: center; }
+
+  .day-label {
+    font-size: 9px;
+    font-family: var(--mono);
+    color: var(--t3);
+    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .day-dot {
+    height: 26px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 400;
+  }
+
+  .day-dot.d-done  { background: var(--done-dim); color: var(--done); }
+  .day-dot.d-pct   { background: rgba(110,142,251,0.12); color: #8fa8ff; }
+  .day-dot.d-none  { background: rgba(255,255,255,0.04); color: var(--t3); }
+
+  /* ── PRODUCTIVITY ROW ── */
+  .prod-row {
+    display: grid;
+    grid-template-columns: 1fr auto 2fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .prod-row input[type=range] {
+    width: 100%;
+    accent-color: var(--done);
+    background: none;
+    border: none;
+    padding: 0;
+    height: 20px;
+  }
+
+  .prod-val {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--done);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  .prod-row textarea {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid var(--b);
+    border-radius: 5px;
+    padding: 6px 10px;
+    color: var(--t1);
+    font-size: 12px;
+    font-family: 'Outfit', sans-serif;
+    resize: none;
+    height: 32px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+
+  .prod-row textarea:focus { border-color: var(--b2); }
+  .prod-row textarea::placeholder { color: var(--t3); }
+
+  .btn-save {
+    padding: 6px 12px;
+    background: transparent;
+    color: var(--t3);
+    border: 1px solid var(--b);
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 10px;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-save:hover { border-color: var(--b2); color: var(--t1); }
+
+  /* ── ADD FORM ── */
+  .add-form { padding: 32px 0 0; }
+
+  .fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+
+  .fg label {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
+  }
+
+  input, select {
+    width: 100%;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid var(--b);
+    border-radius: 6px;
+    padding: 9px 12px;
+    color: var(--t1);
+    font-size: 13px;
+    font-family: 'Outfit', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input:focus, select:focus { border-color: var(--b2); }
+  input::placeholder { color: var(--t3); }
+  select option { background: #0e0e1c; }
+
+  .fg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .btn-primary {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    background: var(--t1);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:hover  { opacity: 0.82; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* ── CHART ── */
+  .chart-wrap { position: relative; width: 100%; height: 300px; margin-top: 24px; }
+
+  .empty {
+    text-align: center;
+    padding: 44px 0;
+    color: var(--t3);
+    font-size: 12px;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .wrap { padding: 0 28px 80px; }
+    .hdr  { padding: 16px 28px; grid-template-columns: 120px 1fr 120px; }
+    .layout { grid-template-columns: 1fr; }
+    .col-left  { padding-right: 0; border-right: none; border-bottom: 1px solid var(--b); padding-bottom: 40px; }
+    .col-right { padding-left: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 20px 60px; }
+    .hdr  { padding: 14px 20px; grid-template-columns: 1fr auto; }
+    .hdr-nav { display: none; }
+    .prod-row { grid-template-columns: 1fr auto; }
+    .prod-row textarea { display: none; }
+  }
+</style>
 </head>
 <body>
-    <div class="header">
-        <h1>VelaKorr — Nawyki</h1>
-        <nav class="nav">
-            <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'dashboard' %}">Finanse</a>
-            <a href="{% url 'lista_nawykow' %}">Nawyki</a>
-            <a href="{% url 'lista_tematow' %}">Nauka</a>
-            <a href="{% url 'wylogowanie' %}" class="wyloguj">Wyloguj</a>
-        </nav>
-    </div>
 
-    <div class="container">
-        <p class="data">{{ dzisiaj }}</p>
+<header class="hdr">
+  <span class="hdr-logo">VelaKorr<span></span></span>
+  <nav class="hdr-nav">
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'dashboard' %}">Finanse</a>
+    <a href="{% url 'lista_nawykow' %}" class="active">Nawyki</a>
+    <a href="{% url 'lista_tematow' %}">Nauka</a>
+  </nav>
+  <a href="{% url 'wylogowanie' %}" class="hdr-logout">
+    Wyloguj
+    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path d="M4 1.5H2a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h2M7 7.5 9.5 5 7 2.5M9.5 5H4"/>
+    </svg>
+  </a>
+</header>
 
+<div class="wrap">
+
+  <p class="slabel">01 &mdash; Nawyki &mdash; {{ dzisiaj }}</p>
+
+  <div class="layout">
+
+    <!-- LEFT: habits list + add form -->
+    <div class="col-left">
+
+      {% if nawyki_dane %}
         {% for item in nawyki_dane %}
-        <div class="nawyk-karta">
-            <div class="nawyk-info">
-                <h3>{{ item.nawyk.nazwa }}</h3>
-                <p>
-                    <span class="streak">{{ item.streak }} dni z rzedu</span>
-                </p>
+        <div class="habit">
+          <div class="habit-top">
+            <div class="habit-info">
+              <div class="habit-name-row">
+                <span class="habit-name">{{ item.nawyk.nazwa }}</span>
+                {% if item.nawyk.kategoria %}
+                <span class="habit-cat">{{ item.nawyk.kategoria }}</span>
+                {% endif %}
+              </div>
+              <div class="habit-meta">
+                <span>Streak <strong>{{ item.streak }}</strong></span>
+                <span>&middot;</span>
+                <span>Rekord {{ item.nawyk.najlepszy_streak }} dni</span>
+              </div>
             </div>
-            <a href="{% url 'toggle_nawyk' item.nawyk.pk %}">
-                <button class="btn-toggle {% if item.wpis.zrobiony %}zrobiony{% else %}niezrobiony{% endif %}">
-                    {% if item.wpis.zrobiony %}Zrobione{% else %}Zrob{% endif %}
+            <div class="habit-actions">
+              <a href="{% url 'toggle_nawyk' item.nawyk.pk %}">
+                <button class="btn-toggle {% if item.wpis.zrobiony %}done{% else %}undone{% endif %}">
+                  {% if item.wpis.zrobiony %}Zrobione{% else %}Zrob{% endif %}
                 </button>
-            </a>
-            <form method="POST" action="{% url 'usun_nawyk' item.nawyk.pk %}">
+              </a>
+              <form method="POST" action="{% url 'usun_nawyk' item.nawyk.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="btn-usun">Usun</button>
-            </form>
-        </div>
-        {% empty %}
-        <div class="pusty">
-            <p>Brak nawykow — dodaj pierwszy ponizej!</p>
+                <button type="submit" class="btn-del" title="Usun nawyk">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M2 3.5h10M5.5 3.5V2h3v1.5M5.5 6v4.5M8.5 6v4.5M3 3.5l.5 8h7l.5-8"/>
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- week strip -->
+          <div class="week">
+            {% for dzien in item.ostatnie_7 %}
+            <div class="day">
+              <div class="day-label">{{ dzien.data|date:"d.m" }}</div>
+              <div class="day-dot {% if dzien.procent %}d-pct{% elif dzien.zrobiony %}d-done{% else %}d-none{% endif %}">
+                {% if dzien.procent %}{{ dzien.procent }}%{% elif dzien.zrobiony %}
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5l2.5 2.5L8 3"/></svg>
+                {% else %}&mdash;{% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- productivity -->
+          <form method="POST" action="{% url 'zapisz_produktywnosc' item.nawyk.pk %}">
+            {% csrf_token %}
+            <div class="prod-row">
+              <input type="range" name="procent" min="0" max="100"
+                     value="{{ item.wpis.procent_produktywnosci|default:0 }}"
+                     oninput="this.nextElementSibling.textContent = this.value + '%'">
+              <span class="prod-val">{{ item.wpis.procent_produktywnosci|default:0 }}%</span>
+              <textarea name="notatka" placeholder="Notatka...">{{ item.wpis.notatka }}</textarea>
+              <button type="submit" class="btn-save">Zapisz</button>
+            </div>
+          </form>
         </div>
         {% endfor %}
+      {% else %}
+        <div class="empty">Brak nawykow — dodaj pierwszy</div>
+      {% endif %}
 
-        <div class="formularz">
-            <h2>Dodaj nawyk</h2>
-            <form method="POST" action="{% url 'dodaj_nawyk' %}">
-                {% csrf_token %}
-                <input type="text" name="nazwa" placeholder="Nazwa nawyku np. Trening" required>
-                <select name="ikona">
-                    <option value="trening">Trening</option>
-                    <option value="nauka">Nauka</option>
-                    <option value="woda">Woda</option>
-                    <option value="bieganie">Bieganie</option>
-                    <option value="medytacja">Medytacja</option>
-                    <option value="dieta">Dieta</option>
-                    <option value="sen">Sen</option>
-                    <option value="kodowanie">Kodowanie</option>
-                </select>
-                <textarea name="opis" placeholder="Opis (opcjonalnie)" rows="2"></textarea>
-                <button type="submit" class="btn-dodaj">Dodaj nawyk</button>
-            </form>
-        </div>
+      <!-- add form -->
+      <div class="add-form">
+        <p style="font-size:10px; font-weight:300; letter-spacing:0.14em; text-transform:uppercase; color:var(--t3); font-family:var(--mono); margin-bottom:20px;">Dodaj nawyk</p>
+        <form method="POST" action="{% url 'dodaj_nawyk' %}">
+          {% csrf_token %}
+          <div class="fg"><label>Nazwa</label>
+            <input type="text" name="nazwa" placeholder="np. Trening, Czytanie" required>
+          </div>
+          <div class="fg2">
+            <div class="fg"><label>Ikona</label>
+              <select name="ikona">
+                <option value="trening">Trening</option>
+                <option value="nauka">Nauka</option>
+                <option value="woda">Woda</option>
+                <option value="bieganie">Bieganie</option>
+                <option value="medytacja">Medytacja</option>
+                <option value="dieta">Dieta</option>
+                <option value="sen">Sen</option>
+                <option value="kodowanie">Kodowanie</option>
+              </select>
+            </div>
+            <div class="fg"><label>Kategoria</label>
+              <select name="kategoria">
+                <option value="">Brak kategorii</option>
+                {% for kat in kategorie %}
+                <option value="{{ kat.pk }}">{{ kat.nazwa }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Dodaj nawyk</button>
+        </form>
+      </div>
     </div>
+
+    <!-- RIGHT: chart -->
+    <div class="col-right">
+      <p style="font-size:10px; font-weight:300; letter-spacing:0.14em; text-transform:uppercase; color:var(--t3); font-family:var(--mono); padding-top:8px;">Produktywnosc &mdash; 30 dni</p>
+      <div class="chart-wrap">
+        <canvas id="chartProduktywnosc" role="img" aria-label="Wykres produktywnosci nawykow"></canvas>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const _gc = 'rgba(255,255,255,0.05)';
+  const _tc = 'rgba(244,244,248,0.22)';
+  const kolory = ['#00c98d','#6e8efb','#d63838','#f0a030','#5ba3c9','#a370d8'];
+
+  new Chart(document.getElementById('chartProduktywnosc'), {
+    type: 'line',
+    data: {
+      labels: {{ etykiety|safe }},
+      datasets: {{ wykres_dane|safe }}.map((n, i) => ({
+        label: n.nazwa,
+        data: n.dane,
+        borderColor: kolory[i % kolory.length],
+        backgroundColor: kolory[i % kolory.length] + '14',
+        borderWidth: 1.5,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 2,
+        spanGaps: true,
+      }))
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: _tc, font: { size: 10, family: "'JetBrains Mono'" }, padding: 14, boxWidth: 8, boxHeight: 8 }
+        },
+        tooltip: {
+          backgroundColor: '#0c0c1a',
+          borderColor: 'rgba(255,255,255,0.08)',
+          borderWidth: 1,
+          titleColor: _tc,
+          bodyColor: '#f4f4f8',
+          padding: 10,
+          cornerRadius: 6,
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true, max: 100,
+          grid: { color: _gc },
+          ticks: { color: _tc, font: { size: 10, family: "'JetBrains Mono'" }, callback: v => v + '%' },
+          border: { display: false }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: _tc, font: { size: 10, family: "'JetBrains Mono'" }, maxTicksLimit: 10 },
+          border: { display: false }
+        }
+      }
+    }
+  });
+</script>
 </body>
 </html>

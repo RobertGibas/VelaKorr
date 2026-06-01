@@ -4,366 +4,389 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VelaKorr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:     #06060f;
+    --b:      rgba(255,255,255,0.07);
+    --b2:     rgba(255,255,255,0.14);
+    --t1:     #f4f4f8;
+    --t2:     rgba(244,244,248,0.45);
+    --t3:     rgba(244,244,248,0.22);
+    --accent: #d63838;
+    --mono:   'JetBrains Mono', monospace;
+  }
+
+  /* grain */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 300px 300px;
+    pointer-events: none;
+    z-index: 998;
+  }
+
+  html, body { height: 100%; }
 
   body {
-    font-family: 'Inter', sans-serif;
-    background: #06060f;
-    min-height: 100vh;
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    min-height: 100dvh;
+    color: var(--t1);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* ── LEFT ── */
+  .left {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow-x: hidden;
+    justify-content: space-between;
+    padding: 40px 48px;
+    border-right: 1px solid var(--b);
     position: relative;
+    overflow: hidden;
   }
 
-  .bg-glow-1 {
-    position: fixed;
-    width: 600px; height: 600px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(120,40,200,0.18) 0%, transparent 70%);
-    top: -200px; left: -100px;
+  /* canvas bg */
+  #atmo {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  /* column lines over canvas */
+  .col-lines {
+    position: absolute;
+    inset: 0;
     pointer-events: none;
-    animation: float1 8s ease-in-out infinite;
+    z-index: 1;
   }
 
-  .bg-glow-2 {
-    position: fixed;
-    width: 500px; height: 500px;
+  .col-lines::before {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: 33%;
+    width: 1px;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .col-lines::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: 66%;
+    width: 1px;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .left > *:not(#atmo):not(.col-lines) { position: relative; z-index: 2; }
+
+  .logo {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-family: var(--mono);
+  }
+
+  .logo span {
+    display: inline-block;
+    width: 5px; height: 5px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(30,80,220,0.14) 0%, transparent 70%);
-    bottom: -100px; right: -100px;
-    pointer-events: none;
-    animation: float2 10s ease-in-out infinite;
+    background: var(--accent);
+    margin-left: 3px;
+    vertical-align: middle;
+    position: relative; top: -1px;
   }
 
-  .bg-glow-3 {
-    position: fixed;
-    width: 300px; height: 300px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(180,40,120,0.1) 0%, transparent 70%);
-    top: 50%; left: 60%;
-    pointer-events: none;
-    animation: float3 12s ease-in-out infinite;
-  }
+  .left-body {}
 
-  @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(40px,30px); } }
-  @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-30px,-40px); } }
-  @keyframes float3 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(20px,-20px); } }
-
-  .grid-bg {
-    position: fixed; inset: 0;
-    background-image:
-      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-    background-size: 60px 60px;
-    pointer-events: none;
-  }
-
-  nav {
-    position: fixed;
-    top: 24px; left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    background: rgba(255,255,255,0.04);
-    backdrop-filter: blur(20px);
-    border: 0.5px solid rgba(255,255,255,0.08);
-    border-radius: 100px;
-    padding: 10px 24px;
-    z-index: 100;
-    white-space: nowrap;
-  }
-
-  nav .logo {
-    font-size: 15px;
-    font-weight: 600;
-    color: white;
-    letter-spacing: -0.3px;
-  }
-
-  nav .logo span {
-    background: linear-gradient(135deg, #a855f7, #3b82f6);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .page {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 80px;
-    z-index: 10;
-    padding: 80px 40px 40px;
-    width: 100%;
-    max-width: 1100px;
-  }
-
-  .left {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(168,85,247,0.1);
-    border: 0.5px solid rgba(168,85,247,0.3);
-    border-radius: 100px;
-    padding: 5px 14px;
-    margin-bottom: 28px;
-  }
-
-  .badge-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: #a855f7;
-    animation: pulse 2s ease-in-out infinite;
-    flex-shrink: 0;
-  }
-
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-  .badge span {
-    color: rgba(168,85,247,0.9);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.3px;
-  }
-
-  .headline {
-    font-size: 52px;
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -2px;
-    color: white;
+  .left-index {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
     margin-bottom: 20px;
   }
 
-  .headline .gradient {
-    background: linear-gradient(135deg, #a855f7 0%, #3b82f6 50%, #06b6d4 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .sub {
-    color: rgba(255,255,255,0.35);
-    font-size: 16px;
-    line-height: 1.6;
-    max-width: 380px;
-  }
-
-  .right {
-    width: 380px;
-    flex-shrink: 0;
-  }
-
-  .card {
-    background: rgba(255,255,255,0.03);
-    backdrop-filter: blur(40px);
-    border: 0.5px solid rgba(255,255,255,0.08);
-    border-radius: 20px;
-    padding: 36px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 0.5px;
-    background: linear-gradient(90deg, transparent, rgba(168,85,247,0.5), rgba(59,130,246,0.5), transparent);
-  }
-
-  .card-title {
-    font-size: 18px;
-    font-weight: 600;
-    color: white;
-    margin-bottom: 4px;
-    letter-spacing: -0.3px;
-  }
-
-  .card-sub {
-    font-size: 13px;
-    color: rgba(255,255,255,0.3);
+  .left-title {
+    font-size: clamp(48px, 6vw, 88px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
     margin-bottom: 28px;
   }
 
-  .field { margin-bottom: 14px; }
-
-  .field label {
-    display: block;
-    font-size: 12px;
-    color: rgba(255,255,255,0.4);
-    margin-bottom: 6px;
-    letter-spacing: 0.3px;
+  .left-title em {
+    font-style: normal;
+    color: rgba(244,244,248,0.18);
+    font-weight: 200;
   }
 
-  .field input {
+  .left-desc {
+    font-size: 13px;
+    color: var(--t3);
+    font-weight: 300;
+    line-height: 1.7;
+    max-width: 30ch;
+    font-family: var(--mono);
+  }
+
+  .left-footer {
+    font-size: 10px;
+    color: rgba(244,244,248,0.15);
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── RIGHT ── */
+  .right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 48px;
+    background: rgba(6,6,15,0.6);
+  }
+
+  .form-wrap { width: 100%; max-width: 360px; }
+
+  .form-label {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .form-label::after { content: ''; flex: 1; height: 1px; background: var(--b); }
+
+  .form-title {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+  }
+
+  .form-sub {
+    font-size: 13px;
+    color: var(--t3);
+    font-weight: 300;
+    margin-bottom: 36px;
+  }
+
+  .fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+
+  .fg label {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--t3);
+    font-family: var(--mono);
+  }
+
+  input {
     width: 100%;
     background: rgba(255,255,255,0.04);
-    border: 0.5px solid rgba(255,255,255,0.08);
-    border-radius: 10px;
+    border: 1px solid var(--b);
+    border-radius: 6px;
     padding: 11px 14px;
-    color: white;
+    color: var(--t1);
     font-size: 14px;
-    font-family: 'Inter', sans-serif;
-    transition: border-color 0.2s, background 0.2s;
+    font-family: 'Outfit', sans-serif;
     outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
   }
 
-  .field input::placeholder { color: rgba(255,255,255,0.2); }
-
-  .field input:focus {
-    border-color: rgba(168,85,247,0.4);
-    background: rgba(168,85,247,0.05);
-  }
+  input::placeholder { color: var(--t3); }
+  input:focus { border-color: var(--b2); }
 
   .error {
-    background: rgba(255,77,109,0.1);
-    border: 0.5px solid rgba(255,77,109,0.3);
-    border-radius: 10px;
+    background: rgba(214,56,56,0.07);
+    border: 1px solid rgba(214,56,56,0.18);
+    border-radius: 6px;
     padding: 10px 14px;
     margin-bottom: 16px;
-    font-size: 13px;
-    color: rgba(255,77,109,0.9);
+    font-size: 12px;
+    color: var(--accent);
+    font-family: var(--mono);
   }
 
-  .btn-primary {
+  .btn-submit {
     width: 100%;
     padding: 12px;
     border: none;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #7c3aed, #3b82f6);
-    color: white;
-    font-size: 14px;
-    font-weight: 500;
-    font-family: 'Inter', sans-serif;
+    border-radius: 6px;
+    background: var(--t1);
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     cursor: pointer;
-    margin-top: 20px;
-    margin-bottom: 16px;
-    transition: opacity 0.2s;
-    position: relative;
-    overflow: hidden;
+    margin-top: 8px;
+    transition: opacity 0.2s, transform 0.1s;
   }
 
-  .btn-primary::after {
-    content: '';
-    position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
-  }
-
-  .btn-primary:hover { opacity: 0.85; }
-
-  .card-footer {
-    text-align: center;
-    font-size: 13px;
-    color: rgba(255,255,255,0.25);
-  }
-
-  .card-footer a {
-    color: rgba(168,85,247,0.8);
-    text-decoration: none;
-  }
-
-  .card-footer a:hover { color: rgba(168,85,247,1); }
+  .btn-submit:hover  { opacity: 0.82; }
+  .btn-submit:active { transform: scale(0.98); }
 
   .divider {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 20px 0;
+    margin: 24px 0;
   }
 
-  .divider-line {
-    flex: 1;
-    height: 0.5px;
-    background: rgba(255,255,255,0.06);
+  .divider-line { flex: 1; height: 1px; background: var(--b); }
+
+  .divider span {
+    font-size: 10px;
+    color: var(--t3);
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
   }
 
-  .divider span { font-size: 11px; color: rgba(255,255,255,0.2); }
+  .form-footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--t3);
+    font-family: var(--mono);
+  }
 
-  @media (max-width: 860px) {
-    .page {
-      flex-direction: column;
-      gap: 40px;
-      padding: 120px 24px 60px;
-      align-items: stretch;
-    }
-    .left { text-align: center; }
-    .badge { display: inline-flex; }
-    .headline { font-size: 38px; letter-spacing: -1px; }
-    .sub { max-width: 100%; margin: 0 auto; }
-    .right { width: 100%; }
+  .form-footer a {
+    color: var(--t2);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .form-footer a:hover { color: var(--t1); }
+
+  @media (max-width: 768px) {
+    body { grid-template-columns: 1fr; }
+    .left { display: none; }
+    .right { padding: 48px 28px; min-height: 100dvh; align-items: flex-start; padding-top: 80px; }
   }
 </style>
 </head>
 <body>
 
-<div class="bg-glow-1"></div>
-<div class="bg-glow-2"></div>
-<div class="bg-glow-3"></div>
-<div class="grid-bg"></div>
+<!-- LEFT -->
+<div class="left">
+  <canvas id="atmo"></canvas>
+  <div class="col-lines"></div>
 
-<nav>
-  <div class="logo">Vela<span>Korr</span></div>
-</nav>
+  <span class="logo">VelaKorr<span></span></span>
 
-<div class="page">
-  <div class="left">
-    <div class="badge">
-      <div class="badge-dot"></div>
-      <span>Twoj osobisty asystent</span>
-    </div>
-
-    <h1 class="headline">
-      Zarzadzaj<br>
-      swoim<br>
-      <span class="gradient">zyciem.</span>
-    </h1>
-
-    <p class="sub">
-      Finanse, nawyki i nauka w jednym miejscu.
-      Zaprojektowane z mysla o Tobie.
-    </p>
+  <div class="left-body">
+    <p class="left-index">00 &mdash; Start</p>
+    <h1 class="left-title">Zarzadzaj<br><em>swoim</em><br>zyciem.</h1>
+    <p class="left-desc">Finanse, nawyki i nauka&mdash;w jednym miejscu.</p>
   </div>
 
-  <div class="right">
-    <div class="card">
-      <div class="card-title">Zaloguj sie</div>
-      <div class="card-sub">Witaj z powrotem</div>
+  <span class="left-footer">&copy; VelaKorr</span>
+</div>
 
-      <form method="POST">
-        {% csrf_token %}
-        <div class="field">
-          <label>NAZWA UZYTKOWNIKA</label>
-          <input type="text" name="username" placeholder="twoja_nazwa" required autofocus>
-        </div>
-        <div class="field">
-          <label>HASLO</label>
-          <input type="password" name="password" placeholder="••••••••" required>
-        </div>
-        <button type="submit" class="btn-primary">Zaloguj sie</button>
-      </form>
+<!-- RIGHT -->
+<div class="right">
+  <div class="form-wrap">
+    <p class="form-label">Logowanie</p>
+    <h2 class="form-title">Witaj z powrotem</h2>
+    <p class="form-sub">Wprowadz swoje dane aby kontynuowac</p>
 
-      <div class="divider">
-        <div class="divider-line"></div>
-        <span>lub</span>
-        <div class="divider-line"></div>
+    <form method="POST">
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <div class="error">Niepoprawna nazwa uzytkownika lub haslo</div>
+      {% endif %}
+
+      <div class="fg">
+        <label>Nazwa uzytkownika</label>
+        <input type="text" name="username" placeholder="twoja_nazwa" required autofocus autocomplete="username">
+      </div>
+      <div class="fg">
+        <label>Haslo</label>
+        <input type="password" name="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required autocomplete="current-password">
       </div>
 
-      <div class="card-footer">
-        Nie masz konta? <a href="{% url 'rejestracja' %}">Zarejestruj sie</a>
-      </div>
+      <button type="submit" class="btn-submit">Zaloguj sie</button>
+    </form>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span>lub</span>
+      <div class="divider-line"></div>
     </div>
+
+    <p class="form-footer">
+      Nie masz konta?&nbsp;
+      <a href="{% url 'rejestracja' %}">Zarejestruj sie</a>
+    </p>
   </div>
 </div>
 
+<script>
+  const canvas = document.getElementById('atmo');
+  const ctx = canvas.getContext('2d');
+
+  // orbs — crimson + deep violet blend to match VelaKorr palette
+  const orbs = [
+    { x: 0.3, y: 0.7, r: 0.55, color: [214, 56,  56],  speed: 0.00018, phase: 0     },
+    { x: 0.7, y: 0.3, r: 0.50, color: [110, 40, 180],  speed: 0.00013, phase: 2.1   },
+    { x: 0.5, y: 0.5, r: 0.40, color: [140, 30, 100],  speed: 0.00022, phase: 4.3   },
+    { x: 0.2, y: 0.2, r: 0.30, color: [80,  20, 160],  speed: 0.00016, phase: 1.0   },
+  ];
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+
+  function draw(t) {
+    const W = canvas.width;
+    const H = canvas.height;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#06060f';
+    ctx.fillRect(0, 0, W, H);
+
+    orbs.forEach(o => {
+      const drift = Math.sin(t * o.speed + o.phase);
+      const cx = (o.x + drift * 0.12) * W;
+      const cy = (o.y + Math.cos(t * o.speed * 0.7 + o.phase) * 0.10) * H;
+      const radius = o.r * Math.max(W, H);
+
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      g.addColorStop(0,   `rgba(${o.color[0]},${o.color[1]},${o.color[2]},0.22)`);
+      g.addColorStop(0.4, `rgba(${o.color[0]},${o.color[1]},${o.color[2]},0.08)`);
+      g.addColorStop(1,   `rgba(${o.color[0]},${o.color[1]},${o.color[2]},0)`);
+
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(draw);
+</script>
 </body>
 </html>

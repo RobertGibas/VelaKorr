@@ -1,72 +1,151 @@
-Zastąp całą zawartość learning/templates/learning/fiszki.html:
-html<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VelaKorr — {{ temat.nazwa }}</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; }
-        .header { background: #8e24aa; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
-        .header h1 { font-size: 24px; }
-        .nav { display: flex; gap: 20px; align-items: center; }
-        .nav a { color: white; text-decoration: none; font-size: 15px; opacity: 0.9; }
-        .nav a:hover { opacity: 1; }
-        .nav a.wyloguj { background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 6px; }
-        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
-        .fiszka { background: white; border-radius: 12px; padding: 20px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-        .fiszka-pytanie { font-size: 16px; color: #333; font-weight: bold; margin-bottom: 8px; }
-        .fiszka-odpowiedz { font-size: 15px; color: #666; padding-top: 8px; border-top: 1px solid #f0f0f0; }
-        .poziom { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; margin-top: 8px; background: #f3e5f5; color: #8e24aa; }
-        .formularz { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-top: 20px; }
-        .formularz h2 { margin-bottom: 15px; color: #333; }
-        .formularz textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; margin-bottom: 10px; }
-        .btn-dodaj { background: #8e24aa; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; }
-        .btn-powtarzaj { display: block; background: #8e24aa; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; width: 100%; text-align: center; text-decoration: none; margin-bottom: 20px; }
-        .pusty { text-align: center; color: #999; padding: 40px; background: white; border-radius: 12px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VelaKorr — {{ temat.nazwa }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#06060f; --b:rgba(255,255,255,0.07); --b2:rgba(255,255,255,0.14);
+    --t1:#f4f4f8; --t2:rgba(244,244,248,0.45); --t3:rgba(244,244,248,0.22);
+    --accent:#d63838; --done:#00c98d; --mono:'JetBrains Mono',monospace;
+  }
+  body::after { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); background-size:300px 300px; pointer-events:none; z-index:998; }
+  body { font-family:'Outfit',sans-serif; background:var(--bg); min-height:100dvh; color:var(--t1); }
+
+  .hdr { display:grid; grid-template-columns:160px 1fr 160px; align-items:center; padding:18px 48px; border-bottom:1px solid var(--b); position:sticky; top:0; background:rgba(6,6,15,0.88); backdrop-filter:blur(24px); z-index:200; }
+  .hdr-logo { font-size:13px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; font-family:var(--mono); }
+  .hdr-logo span { display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--accent); margin-left:3px; vertical-align:middle; position:relative; top:-1px; }
+  .hdr-nav { display:flex; justify-content:center; gap:28px; }
+  .hdr-nav a { font-size:11px; font-weight:400; letter-spacing:0.08em; text-transform:uppercase; color:var(--t3); text-decoration:none; transition:color 0.2s; }
+  .hdr-nav a:hover, .hdr-nav a.active { color:var(--t1); }
+  .hdr-nav a.active::after { content:''; position:absolute; bottom:-4px; left:0; right:0; height:1px; background:var(--accent); }
+  .hdr-logout { justify-self:end; font-size:11px; color:var(--t3); text-decoration:none; font-family:var(--mono); letter-spacing:0.08em; text-transform:uppercase; display:inline-flex; align-items:center; gap:7px; transition:color 0.2s; }
+  .hdr-logout:hover { color:var(--t1); }
+
+  .wrap { max-width:1400px; margin:0 auto; padding:0 48px 96px; }
+  .slabel { font-size:10px; font-weight:300; letter-spacing:0.16em; text-transform:uppercase; color:var(--t3); font-family:var(--mono); padding:36px 0 22px; display:flex; align-items:center; gap:14px; }
+  .slabel::after { content:''; flex:1; height:1px; background:var(--b); }
+  .slabel a { color:var(--t3); text-decoration:none; transition:color 0.2s; }
+  .slabel a:hover { color:var(--t1); }
+
+  .layout { display:grid; grid-template-columns:1fr 360px; border-top:1px solid var(--b); }
+  .col-left { padding-right:48px; border-right:1px solid var(--b); }
+  .col-right { padding-left:48px; }
+
+  .cta-bar { padding:20px 0; border-bottom:1px solid var(--b); display:flex; align-items:center; justify-content:space-between; }
+  .cta-info { font-size:12px; color:var(--t3); font-family:var(--mono); }
+  .cta-info strong { color:var(--accent); font-weight:400; }
+
+  .card-row { display:grid; grid-template-columns:1fr 1fr; gap:0; border-bottom:1px solid var(--b); }
+  .card-side { padding:16px 0; }
+  .card-side:first-child { padding-right:24px; border-right:1px solid var(--b); }
+  .card-side:last-child { padding-left:24px; }
+  .card-side-label { font-size:10px; color:var(--t3); font-family:var(--mono); letter-spacing:0.10em; text-transform:uppercase; margin-bottom:6px; }
+  .card-side-text { font-size:13px; color:var(--t2); line-height:1.5; }
+  .level-badge { display:inline-block; font-size:10px; font-family:var(--mono); letter-spacing:0.07em; text-transform:uppercase; padding:3px 8px; border-radius:3px; margin-top:8px; }
+  .lvl-0 { background:rgba(255,255,255,0.05); color:var(--t3); }
+  .lvl-1 { background:rgba(214,56,56,0.10); color:var(--accent); }
+  .lvl-2 { background:rgba(240,160,48,0.10); color:#f0a030; }
+  .lvl-3 { background:rgba(0,201,141,0.10); color:var(--done); }
+  .lvl-4 { background:rgba(0,201,141,0.18); color:var(--done); }
+
+  .empty { padding:44px 0; color:var(--t3); font-size:12px; font-family:var(--mono); letter-spacing:0.08em; text-transform:uppercase; }
+
+  .form-title { font-size:10px; font-weight:300; letter-spacing:0.14em; text-transform:uppercase; color:var(--t3); font-family:var(--mono); margin-bottom:20px; padding-top:32px; }
+  .fg { display:flex; flex-direction:column; gap:5px; margin-bottom:12px; }
+  .fg label { font-size:10px; font-weight:300; letter-spacing:0.10em; text-transform:uppercase; color:var(--t3); font-family:var(--mono); }
+  input, textarea { width:100%; background:rgba(255,255,255,0.035); border:1px solid var(--b); border-radius:6px; padding:9px 12px; color:var(--t1); font-size:13px; font-family:'Outfit',sans-serif; outline:none; transition:border-color 0.2s; resize:vertical; }
+  input:focus, textarea:focus { border-color:var(--b2); }
+  input::placeholder, textarea::placeholder { color:var(--t3); }
+  .btn-submit { width:100%; padding:10px; background:var(--t1); color:var(--bg); border:none; border-radius:6px; cursor:pointer; font-size:11px; font-weight:700; font-family:'Outfit',sans-serif; letter-spacing:0.08em; text-transform:uppercase; margin-top:10px; transition:opacity 0.2s; }
+  .btn-submit:hover { opacity:0.82; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border:1px solid var(--b); border-radius:5px; cursor:pointer; font-size:11px; font-weight:600; font-family:'Outfit',sans-serif; letter-spacing:0.07em; text-transform:uppercase; text-decoration:none; transition:all 0.2s; background:transparent; }
+  .btn-due { background:rgba(214,56,56,0.10); color:var(--accent); border-color:rgba(214,56,56,0.2); }
+  .btn-due:hover { background:rgba(214,56,56,0.18); }
+  .btn-ghost { color:var(--t3); }
+  .btn-ghost:hover { border-color:var(--b2); color:var(--t1); }
+
+  @media (max-width:1024px) {
+    .wrap { padding:0 28px 80px; } .hdr { padding:16px 28px; grid-template-columns:120px 1fr 120px; }
+    .layout { grid-template-columns:1fr; }
+    .col-left { padding-right:0; border-right:none; border-bottom:1px solid var(--b); padding-bottom:40px; }
+    .col-right { padding-left:0; }
+  }
+  @media (max-width:640px) { .wrap { padding:0 20px 60px; } .hdr { padding:14px 20px; grid-template-columns:1fr auto; } .hdr-nav { display:none; } .card-row { grid-template-columns:1fr; } .card-side:first-child { border-right:none; padding-right:0; border-bottom:1px solid var(--b); } .card-side:last-child { padding-left:0; } }
+</style>
 </head>
 <body>
-    <div class="header">
-        <h1>{{ temat.nazwa }}</h1>
-        <nav class="nav">
-            <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'dashboard' %}">Finanse</a>
-            <a href="{% url 'lista_nawykow' %}">Nawyki</a>
-            <a href="{% url 'lista_tematow' %}">Nauka</a>
-            <a href="{% url 'wylogowanie' %}" class="wyloguj">Wyloguj</a>
-        </nav>
+
+<header class="hdr">
+  <span class="hdr-logo">VelaKorr<span></span></span>
+  <nav class="hdr-nav">
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'dashboard' %}">Finanse</a>
+    <a href="{% url 'lista_nawykow' %}">Nawyki</a>
+    <a href="{% url 'lista_tematow' %}" class="active">Nauka</a>
+  </nav>
+  <a href="{% url 'wylogowanie' %}" class="hdr-logout">Wyloguj <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 1.5H2a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h2M7 7.5 9.5 5 7 2.5M9.5 5H4"/></svg></a>
+</header>
+
+<div class="wrap">
+  <p class="slabel">
+    <a href="{% url 'lista_tematow' %}">Nauka</a>
+    &nbsp;&mdash;&nbsp;{{ temat.nazwa }}
+  </p>
+
+  <div class="layout">
+    <div class="col-left">
+
+      {% if temat.fiszki_do_powtorzenia > 0 %}
+      <div class="cta-bar">
+        <span class="cta-info"><strong>{{ temat.fiszki_do_powtorzenia }}</strong> fiszek czeka na powtorzenie</span>
+        <a href="{% url 'powtarzaj' temat.pk %}" class="btn btn-due">Powtarzaj teraz</a>
+      </div>
+      {% endif %}
+
+      {% for fiszka in fiszki %}
+      <div class="card-row">
+        <div class="card-side">
+          <p class="card-side-label">Pytanie</p>
+          <p class="card-side-text">{{ fiszka.pytanie }}</p>
+          <span class="level-badge lvl-{{ fiszka.poziom }}">{{ fiszka.get_poziom_display }}</span>
+        </div>
+        <div class="card-side">
+          <p class="card-side-label">Odpowiedz</p>
+          <p class="card-side-text">{{ fiszka.odpowiedz }}</p>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty">Brak fiszek &mdash; dodaj pierwsza</div>
+      {% endfor %}
+
     </div>
 
-    <div class="container">
-        {% if temat.fiszki_do_powtorzenia > 0 %}
-        <a href="{% url 'powtarzaj' temat.pk %}" class="btn-powtarzaj">
-            Powtarzaj — {{ temat.fiszki_do_powtorzenia }} fiszek czeka
-        </a>
-        {% endif %}
+    <div class="col-right">
+      <p class="form-title">Dodaj fiszke</p>
+      <form method="POST">
+        {% csrf_token %}
+        <div class="fg"><label>Pytanie</label>
+          <textarea name="pytanie" rows="3" placeholder="np. Co to jest Docker?" required></textarea>
+        </div>
+        <div class="fg"><label>Odpowiedz</label>
+          <textarea name="odpowiedz" rows="3" placeholder="np. Narzedzie do konteneryzacji..." required></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Dodaj fiszke</button>
+      </form>
 
-        {% for fiszka in fiszki %}
-        <div class="fiszka">
-            <div class="fiszka-pytanie">Pytanie: {{ fiszka.pytanie }}</div>
-            <div class="fiszka-odpowiedz">Odpowiedz: {{ fiszka.odpowiedz }}</div>
-            <span class="poziom">{{ fiszka.get_poziom_display }}</span>
-        </div>
-        {% empty %}
-        <div class="pusty">
-            <p>Brak fiszek — dodaj pierwsza ponizej!</p>
-        </div>
-        {% endfor %}
-
-        <div class="formularz">
-            <h2>Dodaj fiszke</h2>
-            <form method="POST">
-                {% csrf_token %}
-                <textarea name="pytanie" placeholder="Pytanie np. Co to jest Docker?" rows="2" required></textarea>
-                <textarea name="odpowiedz" placeholder="Odpowiedz np. Docker to narzedzie do konteneryzacji..." rows="3" required></textarea>
-                <button type="submit" class="btn-dodaj">Dodaj fiszke</button>
-            </form>
-        </div>
+      <div style="padding-top:28px; border-top:1px solid var(--b); margin-top:28px;">
+        <a href="{% url 'statystyki_tematu' temat.pk %}" class="btn btn-ghost" style="width:100%; justify-content:center; margin-bottom:8px;">Statystyki tematu</a>
+        <a href="{% url 'powtarzaj' temat.pk %}" class="btn btn-ghost" style="width:100%; justify-content:center;">Rozpocznij sesje</a>
+      </div>
     </div>
+  </div>
+</div>
+
 </body>
 </html>

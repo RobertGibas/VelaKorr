@@ -57,3 +57,27 @@ class Fiszka(models.Model):
     class Meta:
         verbose_name_plural = 'Fiszki'
         ordering = ['nastepna_powtorka']
+
+class SesjaPowtorki(models.Model):
+    uzytkownik = models.ForeignKey(User, on_delete=models.CASCADE)
+    temat = models.ForeignKey(Temat, on_delete=models.SET_NULL, null=True, blank=True)
+    data = models.DateField(auto_now_add=True)
+    liczba_kart = models.IntegerField(default=0)
+    poprawne = models.IntegerField(default=0)
+    czas_start = models.DateTimeField(auto_now_add=True)
+    czas_koniec = models.DateTimeField(null=True, blank=True)
+
+    def accuracy(self):
+        if self.liczba_kart == 0:
+            return 0
+        return round(self.poprawne / self.liczba_kart * 100)
+    
+    def czas_minut(self):
+        if not self.czas_koniec:
+            return 0
+        delta = self.czas_koniec - self.czas_start
+        return max(1, round(delta.seconds / 60))
+    
+    class Meta:
+        verbose_name_plural = 'Sesja powtorek'
+        ordering = ['-data', '-czas_start']

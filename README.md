@@ -1,208 +1,185 @@
 # VelaKorr
 
-A personal productivity web application built with Django, designed to consolidate financial tracking, habit management, and spaced repetition learning into a single, self-hosted platform. Built with a dark, minimalist UI and full user authentication — each user's data is completely isolated.
-
-## Overview
-
-VelaKorr was built to solve a practical problem: managing multiple aspects of daily life — spending, habits, and skill development — without relying on third-party SaaS tools that lack flexibility or data ownership. The application runs locally or can be deployed to any cloud provider that supports Docker or Python WSGI applications.
-
-## Features
-
-### Finance Module
-- Track income and expenses with category tagging
-- Real-time balance calculation across all transactions
-- Interactive charts powered by Chart.js (7-day spending trend, category breakdown by doughnut chart)
-- Full CRUD operations on transactions
-- Data isolated per authenticated user
-
-### Habit Tracker
-- Define custom daily habits with automatic streak tracking
-- One-click daily check-in system
-- Streak resets on missed days to enforce consistency
-- Data isolated per authenticated user
-
-### Spaced Repetition Learning
-- Topic-based flashcard system with a spaced repetition algorithm
-- Cards are scheduled based on performance: correct answers push the next review further out (1, 3, 7, 14, 30 days), incorrect answers reset the interval to 1 day
-- User types answers manually — the system evaluates correctness automatically by string comparison
-- Session-based progress tracking prevents duplicate reviews within a single session
-- Five difficulty levels: New, Hard, Medium, Easy, Mastered
-- Data isolated per authenticated user
-
-### User Authentication
-- Full registration and login system built on Django's built-in auth framework
-- Each user sees only their own data across all modules
-- Session-based authentication with secure logout
+A personal life management application built with Django. Covers three domains: personal finance tracking, habit monitoring, and spaced repetition learning — each implemented as a separate Django application sharing a common authentication layer.
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Backend | Python 3.13, Django 6 |
-| Database | SQLite (development), PostgreSQL-ready via dj-database-url |
-| Frontend | Vanilla HTML/CSS, Chart.js 4.4 |
-| Static files | WhiteNoise |
-| Production server | Gunicorn |
-| Containerisation | Docker, Docker Compose |
-| Configuration | python-decouple |
-| Version control | Git, GitHub |
-| Deployment | Render.com |
+- **Backend:** Python 3.13, Django 6.0.5
+- **Database:** SQLite (development), PostgreSQL-ready
+- **Frontend:** Server-side rendered templates, Chart.js for data visualization
+- **Static files:** WhiteNoise
+- **Configuration:** python-decouple
+- **Deployment:** Gunicorn, Docker
 
-## Project Structure
+## Architecture
+
+The project follows a domain-driven structure where each feature area is an isolated Django application with its own models, views, URLs, and templates. Applications communicate only through shared user context — there are no cross-application model dependencies.
 
 ```
-velakorr/
-├── finances/                   # Finance tracking module
-│   ├── models.py               # Kategoria, Wydatek models (per-user)
-│   ├── views.py                # Dashboard, CRUD views (login_required)
-│   ├── forms.py                # ModelForm for transactions
-│   ├── admin.py                # Admin panel configuration
-│   └── templates/finances/
-│       ├── dashboard.html      # Main finance view with charts
-│       ├── edytuj.html         # Edit transaction
-│       └── usun.html           # Delete confirmation
-├── habits/                     # Habit tracking module
-│   ├── models.py               # Nawyk, WpisNawyku models (per-user)
-│   ├── views.py                # List, toggle, add, delete views (login_required)
-│   ├── admin.py
-│   └── templates/habits/
-│       └── lista.html
-├── learning/                   # Spaced repetition module
-│   ├── models.py               # Temat, Fiszka models with SRS scheduling logic
-│   ├── views.py                # Topic list, flashcard review, scoring (login_required)
-│   ├── admin.py
-│   └── templates/learning/
-│       ├── lista.html          # Topic list
-│       ├── fiszki.html         # Flashcard list per topic
-│       ├── powtarzaj.html      # Active review session
-│       └── brak_fiszek.html    # Session complete screen
-├── lifeos/                     # Project configuration
-│   ├── settings.py
-│   ├── urls.py
-│   ├── wsgi.py
-│   └── auth_views.py           # Login, register, logout views
-├── templates/                  # Global templates
-│   ├── home.html               # Landing dashboard
-│   └── auth/
-│       ├── logowanie.html      # Login page
-│       └── rejestracja.html    # Registration page
-├── Dockerfile
-├── docker-compose.yml
-├── requirements.txt
-└── .env                        # Not committed — see setup instructions
+lifeos/                         # Project configuration
+├── settings.py                 # Environment-aware settings via decouple
+├── urls.py                     # Root URL dispatcher
+└── auth_views.py               # Registration, login, logout
+
+finances/                       # Financial tracking domain
+├── models.py                   # Wydatek, Kategoria, LimitKategorii,
+│                               # CelOszczednosciowy, TransakcjaCykliczna
+├── views.py                    # Dashboard, CRUD, CSV export
+└── forms.py                    # WydatekForm, LimitKategoriiForm, filters
+
+habits/                         # Habit tracking domain
+├── models.py                   # Nawyk, WpisNawyku, KategoriaNawyku
+└── views.py                    # Streak calculation, productivity tracking
+
+learning/                       # Spaced repetition domain
+├── models.py                   # Temat, Fiszka, SesjaPowtorki
+└── views.py                    # SRS session management, statistics
 ```
 
-## Local Development
+### Key Design Decisions
 
-### Prerequisites
+**Spaced Repetition System** — `Fiszka.zaplanuj_powtorke()` implements a simplified SM-2 algorithm. Cards are scheduled across 5 difficulty levels with intervals of 1, 3, 7, 14, and 30 days. Session data is tracked in `SesjaPowtorki` to provide accuracy and time metrics per study session.
 
-- Python 3.11+
-- pip
-- Git
-- Docker (optional)
+**Recurring Transactions** — `dodaj_transakcje_cykliczne()` runs on every dashboard request and creates transaction records based on frequency rules (daily, weekly, monthly, yearly) without requiring a task queue. Suitable for a single-user application at this scale.
 
-### Setup
+**Data Isolation** — All views filter querysets by `uzytkownik=request.user`. Cross-user access returns 404, verified by tests across all three domains.
 
-Clone the repository:
+**Session Tracking** — Study sessions use Django's session framework to track card progress within a single review cycle, with a database-backed `SesjaPowtorki` record for historical statistics.
+
+## Features
+
+**Finances**
+- Income and expense tracking with categories
+- Monthly category spending limits with visual progress
+- Savings goals with projected monthly contribution
+- Recurring transaction automation
+- 7-day spending chart, category breakdown, 6-month trend
+- CSV export
+
+**Habits**
+- Daily habit check-in with streak tracking
+- Best streak persistence
+- 7-day visual history per habit
+- Productivity percentage logging with notes
+- 30-day productivity chart per habit
+
+**Learning**
+- Topic-based flashcard organization
+- Spaced repetition scheduling (5 levels)
+- Text input answer comparison
+- Session statistics: cards reviewed, accuracy, duration
+- 14-day activity chart, level distribution per topic
+
+## Setup
+
+**Requirements:** Python 3.13, pip
 
 ```bash
-git clone https://github.com/RobertGibas/lifeos.git
-cd lifeos
-```
+git clone https://github.com/<username>/velakorr.git
+cd velakorr
 
-Create and activate a virtual environment:
-
-```bash
 python -m venv venv
 venv\Scripts\activate        # Windows
-source venv/bin/activate     # macOS/Linux
-```
+source venv/bin/activate     # Linux/macOS
 
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project root:
+Create a `.env` file based on `.env.example`:
 
+```bash
+cp .env.example .env
 ```
-SECRET_KEY=your-secret-key-here
+
+Fill in the required values:
+
+```dotenv
+SECRET_KEY=<generate with: python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())">
 DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
 ```
 
-Apply migrations and create a superuser:
+Run migrations and start the server:
 
 ```bash
 python manage.py migrate
 python manage.py createsuperuser
-```
-
-Run the development server:
-
-```bash
 python manage.py runserver
 ```
 
-The application will be available at `http://127.0.0.1:8000`.
-
-### Running with Docker
+## Docker
 
 ```bash
 docker-compose up --build
 ```
 
-## Deployment
+## Tests
 
-The application is configured for deployment on Render.com using Gunicorn as the WSGI server and WhiteNoise for static file serving.
-
-Environment variables required in production:
-
-| Variable | Description |
-|---|---|
-| `SECRET_KEY` | Django secret key |
-| `DEBUG` | Set to `False` in production |
-| `ALLOWED_HOSTS` | Comma-separated list of allowed hostnames |
-
-Build command:
+92 tests across all three domains covering model logic, view access control, data isolation between users, and edge cases.
 
 ```bash
-pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+python manage.py test finances habits learning
 ```
 
-Start command:
+Run a single domain:
 
 ```bash
-gunicorn lifeos.wsgi:application
+python manage.py test learning -v 2
 ```
 
-## Architecture Decisions
+Test coverage includes:
+- SRS algorithm boundary conditions (level floor/ceiling)
+- Streak calculation continuity and breaks
+- Financial limit and goal calculations
+- Cross-user data isolation (404 on unauthorized access)
+- Recurring transaction scheduling logic
+- Session creation and accuracy tracking
 
-**Monolithic Django application** — chosen deliberately over microservices given the scope and single-user nature of the project. Django's MTV pattern keeps the codebase organised without unnecessary abstraction.
+## Project Structure
 
-**Per-user data isolation via ForeignKey** — every model (Wydatek, Nawyk, Temat) has a ForeignKey to Django's built-in User model. All views filter querysets by `request.user`, ensuring complete data separation without a multi-tenant database setup.
+```
+velakorr/
+├── finances/
+│   ├── migrations/
+│   ├── templates/finances/
+│   ├── models.py
+│   ├── views.py
+│   ├── forms.py
+│   ├── urls.py
+│   └── tests.py
+├── habits/
+│   ├── migrations/
+│   ├── templates/habits/
+│   ├── models.py
+│   ├── views.py
+│   ├── urls.py
+│   └── tests.py
+├── learning/
+│   ├── migrations/
+│   ├── templates/learning/
+│   ├── models.py
+│   ├── views.py
+│   ├── urls.py
+│   └── tests.py
+├── lifeos/
+│   ├── settings.py
+│   ├── urls.py
+│   └── auth_views.py
+├── templates/
+│   ├── auth/
+│   └── home.html
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── dockerfile
+├── manage.py
+└── requirements.txt
+```
 
-**SQLite for development** — zero-configuration, file-based database appropriate for local use. The settings are structured to switch to PostgreSQL in production via `dj-database-url` and the `DATABASE_URL` environment variable.
+## Environment Variables
 
-**Spaced repetition without external libraries** — the SRS algorithm is implemented directly on the Fiszka model using a simple interval progression (1, 3, 7, 14, 30 days). This keeps the dependency count low and makes the logic easy to read and extend.
-
-**Session-based flashcard tracking** — Django's built-in session framework tracks which flashcards have been reviewed in a given session. Simple, effective, no additional infrastructure required.
-
-**WhiteNoise for static files** — eliminates the need for a separate CDN or Nginx configuration for a project of this scale.
-
-**python-decouple for configuration** — separates environment-specific settings from code, making the application easy to configure across development, staging, and production environments.
-
-## Planned Improvements
-
-- PostgreSQL integration for persistent production storage
-- REST API layer using Django REST Framework
-- Celery + Redis for scheduled reminders and background tasks
-- Unit and integration test coverage with pytest-django
-- CI/CD pipeline via GitHub Actions
-- Mobile-optimised views
-
-## Author
-
-Robert Gibas
-Backend Developer — Python / Django
-github.com/RobertGibas | robert.mateusz.gibas@gmail.com
+| Variable | Description | Default |
+|---|---|---|
+| `SECRET_KEY` | Django secret key | required |
+| `DEBUG` | Debug mode | `False` |
+| `ALLOWED_HOSTS` | Comma-separated allowed hosts | `localhost,127.0.0.1` |

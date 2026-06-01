@@ -1,30 +1,91 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LifeOS — Edytuj transakcję</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
-        .formularz { background: #f9f9f9; padding: 20px; border-radius: 10px; }
-        .formularz h2 { margin-top: 0; }
-        .btn { padding: 10px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; margin-top: 10px; }
-        .btn-zapisz { background: #1a73e8; color: white; width: 100%; }
-        .btn-anuluj { background: #eee; color: #333; width: 100%; margin-top: 8px; }
-        .btn:hover { opacity: 0.9; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VelaKorr — Edytuj transakcje</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #06060f; min-height: 100vh; color: white; }
+
+  .header { padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 0.5px solid rgba(255,255,255,0.06); }
+  .header h1 { font-size: 18px; font-weight: 600; background: linear-gradient(135deg, #a855f7, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .nav { display: flex; gap: 24px; align-items: center; }
+  .nav a { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .nav a:hover { color: white; }
+  .nav a.wyloguj { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); border: 0.5px solid rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 8px; }
+
+  .container { max-width: 600px; margin: 60px auto; padding: 0 40px; }
+
+  .panel { background: #0e0e1a; border: 0.5px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 32px; position: relative; overflow: hidden; }
+  .panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, #a855f7, #3b82f6, transparent); }
+
+  .panel-title { font-size: 18px; font-weight: 600; color: white; margin-bottom: 24px; }
+
+  .field { margin-bottom: 16px; }
+  label { display: block; font-size: 11px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  input, select, textarea { width: 100%; background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px; color: white; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.2s; }
+  input:focus, select:focus, textarea:focus { border-color: rgba(168,85,247,0.5); }
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.2); }
+  select option { background: #0e0e1a; }
+
+  .checkbox-row { display: flex; align-items: center; gap: 10px; }
+  .checkbox-row input { width: auto; }
+  .checkbox-row label { margin-bottom: 0; font-size: 13px; text-transform: none; letter-spacing: 0; color: rgba(255,255,255,0.6); }
+
+  .przyciski { display: flex; gap: 10px; margin-top: 24px; }
+  .btn { padding: 11px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; font-family: 'Inter', sans-serif; transition: opacity 0.2s; flex: 1; text-align: center; text-decoration: none; display: block; }
+  .btn:hover { opacity: 0.8; }
+  .btn-primary { background: linear-gradient(135deg, #7c3aed, #3b82f6); color: white; }
+  .btn-secondary { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.6); border: 0.5px solid rgba(255,255,255,0.1); }
+</style>
 </head>
 <body>
-    <h1>Edytuj transakcję</h1>
-    <div class="formularz">
-        <form method="POST">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn btn-zapisz">Zapisz zmiany</button>
-        </form>
-        <a href="{% url 'dashboard' %}">
-            <button class="btn btn-anuluj">Anuluj</button>
-        </a>
-    </div>
+
+<div class="header">
+  <h1>VelaKorr</h1>
+  <nav class="nav">
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'dashboard' %}">Finanse</a>
+    <a href="{% url 'lista_nawykow' %}">Nawyki</a>
+    <a href="{% url 'lista_tematow' %}">Nauka</a>
+    <a href="{% url 'wylogowanie' %}" class="wyloguj">Wyloguj</a>
+  </nav>
+</div>
+
+<div class="container">
+  <div class="panel">
+    <p class="panel-title">Edytuj transakcje</p>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="field">
+        <label>Tytul</label>
+        {{ form.tytul }}
+      </div>
+      <div class="field">
+        <label>Kwota</label>
+        {{ form.kwota }}
+      </div>
+      <div class="field">
+        <label>Typ</label>
+        {{ form.typ }}
+      </div>
+      <div class="field">
+        <label>Kategoria</label>
+        {{ form.kategoria }}
+      </div>
+      <div class="field">
+        <label>Notatka</label>
+        {{ form.notatka }}
+      </div>
+      <div class="przyciski">
+        <button type="submit" class="btn btn-primary">Zapisz zmiany</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Anuluj</a>
+      </div>
+    </form>
+  </div>
+</div>
+
 </body>
 </html>
